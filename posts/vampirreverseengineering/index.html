@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en-us"><head><meta charset="utf-8">
+<meta http-equiv="content-type" content="text/html">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title itemprop="name">Reverse Engineering &#34;VAMPIR MMORPG&#34; | veteranvoid - blog</title>
+<meta property="og:title" content="Reverse Engineering &#34;VAMPIR MMORPG&#34; | veteranvoid - blog" />
+<meta name="twitter:title" content="Reverse Engineering &#34;VAMPIR MMORPG&#34; | veteranvoid - blog" />
+<meta itemprop="name" content="Reverse Engineering &#34;VAMPIR MMORPG&#34; | veteranvoid - blog" />
+<meta name="application-name" content="Reverse Engineering &#34;VAMPIR MMORPG&#34; | veteranvoid - blog" />
+<meta property="og:site_name" content="veteranvoid - blog" />
+
+<meta name="description" content="Unreal Engine 5.5 internals of VAMPIR (ProjectRED): dumping GObjects, drawing an esp with real bone transforms, and swapping costume and mount meshes.">
+<meta itemprop="description" content="Unreal Engine 5.5 internals of VAMPIR (ProjectRED): dumping GObjects, drawing an esp with real bone transforms, and swapping costume and mount meshes." />
+<meta property="og:description" content="Unreal Engine 5.5 internals of VAMPIR (ProjectRED): dumping GObjects, drawing an esp with real bone transforms, and swapping costume and mount meshes." />
+<meta name="twitter:description" content="Unreal Engine 5.5 internals of VAMPIR (ProjectRED): dumping GObjects, drawing an esp with real bone transforms, and swapping costume and mount meshes." />
+
+<meta property="og:locale" content="en-us" />
+<meta name="language" content="en-us" />
+
+  <link rel="alternate" hreflang="en-us" href="https://3r4y.github.io/posts/vampirreverseengineering/" title="English" />
+
+
+<meta itemprop="image" content="https://3r4y.github.io/image.png" />
+<meta property="og:image" content="https://3r4y.github.io/image.png" />
+<meta name="twitter:image" content="https://3r4y.github.io/image.png" />
+<meta name="twitter:image:src" content="https://3r4y.github.io/image.png" />
+
+
+    
+    
+    
+
+    <meta property="og:type" content="article" />
+    <meta property="og:article:published_time" content=2025-11-03T08:18:49&#43;0300 />
+    <meta property="article:published_time" content=2025-11-03T08:18:49&#43;0300 />
+    <meta property="og:url" content="https://3r4y.github.io/posts/vampirreverseengineering/" />
+
+    
+    <meta property="og:article:author" content="Eray" />
+    <meta property="article:author" content="Eray" />
+    <meta name="author" content="Eray" />
+    
+    
+
+    
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Reverse Engineering \"MixMaster MMORPG\"",
+        "author": {
+        "@type": "Person",
+        "name": "Eray"
+        },
+        "datePublished": "2025-11-03",
+        "description": "",
+        "wordCount":  12066 ,
+        "mainEntityOfPage": "https://3r4y.github.io/posts/vampirreverseengineering/",
+        "dateModified": "2025-11-03",
+        "image": {
+        "@type": "ImageObject",
+        "url": "https://3r4y.github.io/image.png"
+        },
+        "publisher": {
+        "@type": "Organization",
+        "name": "veteranvoid - blog"
+        }
+    }
+    </script>
+
+
+<meta name="generator" content="Hugo 0.168.0">
+
+    
+    <meta property="og:url" content="https://3r4y.github.io/posts/vampirreverseengineering/">
+	<meta property="og:site_name" content="veteranvoid - blog">
+	<meta property="og:title" content="Reverse Engineering &#34;VAMPIR MMORPG&#34;">
+	<meta property="og:description" content="Unreal Engine 5.5 internals of VAMPIR (ProjectRED): dumping GObjects, drawing an esp with real bone transforms, and swapping costume and mount meshes.">
+	<meta property="og:locale" content="en_us">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="posts">
+		<meta property="article:published_time" content="2025-11-03T08:18:49+03:00">
+		<meta property="article:modified_time" content="2025-11-03T08:18:49+03:00">
+		<meta property="article:tag" content="Reverse-Engineering">
+		<meta property="article:tag" content="Mmorpg">
+		<meta property="article:tag" content="Ida-Pro">
+		<meta property="article:tag" content="Ghidra">
+		<meta property="og:image" content="https://3r4y.github.io/posts/vampirreverseengineering/image.png">
+
+
+    
+    
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:image" content="https://3r4y.github.io/posts/vampirreverseengineering/image.png">
+	<meta name="twitter:title" content="Reverse Engineering &#34;VAMPIR MMORPG&#34;">
+	<meta name="twitter:description" content="Unreal Engine 5.5 internals of VAMPIR (ProjectRED): dumping GObjects, drawing an esp with real bone transforms, and swapping costume and mount meshes.">
+
+
+    
+
+    <link rel="canonical" href="https://3r4y.github.io/posts/vampirreverseengineering/">
+    <link href="/style.min.2d921c18cf1ec555ffc03d59a8adc211c402c68c930c27d6a0c306ab175a8d09.css" rel="stylesheet">
+    <link href="/code-highlight.min.706d31975fec544a864cb7f0d847a73ea55ca1df91bf495fd12a177138d807cf.css" rel="stylesheet">
+
+    
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16x16.png">
+    <link rel="mask-icon" href="/icons/safari-pinned-tab.svg">
+    <link rel="shortcut icon" href="/favicon.ico">
+
+
+
+
+<link rel="manifest" href="https://3r4y.github.io/site.webmanifest">
+
+<meta name="msapplication-config" content="/browserconfig.xml">
+<meta name="msapplication-TileColor" content="#2d89ef">
+<meta name="theme-color" content="#434648">
+    <meta name="color-scheme" content="light dark">
+
+    
+    <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg">
+
+    
+    
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-E6J27NYTV3"></script>
+      <script>
+        var doNotTrack = false;
+        if ( true ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-E6J27NYTV3');
+        }
+      </script>
+    
+</head>
+<body data-theme = "dark" class="notransition">
+
+<script src="/js/theme.min.8961c317c5b88b953fe27525839672c9343f1058ab044696ca225656c8ba2ab0.js" integrity="sha256-iWHDF8W4i5U/4nUlg5ZyyTQ/EFirBEaWyiJWVsi6KrA="></script>
+
+<div class="navbar" role="navigation">
+    <nav class="menu" aria-label="Main Navigation">
+        <a href="https://3r4y.github.io/" class="logo">
+            <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" 
+viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" 
+stroke-linejoin="round" class="feather feather-home">
+<title>Home</title>
+<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+<polyline points="9 22 9 12 15 12 15 22"></polyline>
+</svg>
+        </a>
+        <input type="checkbox" id="menu-trigger" class="menu-trigger" />
+        <label for="menu-trigger">
+            <span class="menu-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" stroke="currentColor" fill="none" viewBox="0 0 14 14"><title>Menu</title><path stroke-linecap="round" stroke-linejoin="round" d="M10.595 7L3.40726 7"></path><path stroke-linecap="round" stroke-linejoin="round" d="M10.5096 3.51488L3.49301 3.51488"></path><path stroke-linecap="round" stroke-linejoin="round" d="M10.5096 10.4851H3.49301"></path><path stroke-linecap="round" stroke-linejoin="round" d="M0.5 12.5V1.5C0.5 0.947715 0.947715 0.5 1.5 0.5H12.5C13.0523 0.5 13.5 0.947715 13.5 1.5V12.5C13.5 13.0523 13.0523 13.5 12.5 13.5H1.5C0.947715 13.5 0.5 13.0523 0.5 12.5Z"></path></svg>
+            </span>
+        </label>
+
+        <div class="trigger">
+            <ul class="trigger-container">
+                
+                
+                <li>
+                    <a class="menu-link " href="/">
+                        Home
+                    </a>
+                    
+                </li>
+                
+                <li>
+                    <a class="menu-link active" href="/posts/">
+                        Posts
+                    </a>
+                    
+                </li>
+                
+                <li>
+                    <a class="menu-link " href="/pages/about/">
+                        About
+                    </a>
+                    
+                </li>
+                
+                <li class="menu-separator">
+                    <span>|</span>
+                </li>
+                
+                
+            </ul>
+            <a id="mode" href="#">
+                <svg xmlns="http://www.w3.org/2000/svg" class="mode-sunny" width="21" height="21" viewBox="0 0 14 14" stroke-width="1">
+<title>LIGHT</title><g><circle cx="7" cy="7" r="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"></circle><line x1="7" y1="0.5" x2="7" y2="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="2.4" y1="2.4" x2="3.82" y2="3.82" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="0.5" y1="7" x2="2.5" y2="7" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="2.4" y1="11.6" x2="3.82" y2="10.18" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="7" y1="13.5" x2="7" y2="11.5" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="11.6" y1="11.6" x2="10.18" y2="10.18" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="13.5" y1="7" x2="11.5" y2="7" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="11.6" y1="2.4" x2="10.18" y2="3.82" fill="none" stroke-linecap="round" stroke-linejoin="round"></line></g></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" class="mode-moon" width="21" height="21" viewBox="0 0 14 14" stroke-width="1">
+<title>DARK</title><g><circle cx="7" cy="7" r="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"></circle><line x1="7" y1="0.5" x2="7" y2="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="2.4" y1="2.4" x2="3.82" y2="3.82" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="0.5" y1="7" x2="2.5" y2="7" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="2.4" y1="11.6" x2="3.82" y2="10.18" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="7" y1="13.5" x2="7" y2="11.5" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="11.6" y1="11.6" x2="10.18" y2="10.18" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="13.5" y1="7" x2="11.5" y2="7" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="11.6" y1="2.4" x2="10.18" y2="3.82" fill="none" stroke-linecap="round" stroke-linejoin="round"></line></g></svg>
+            </a>
+        </div>
+    </nav>
+</div>
+
+<div class="wrapper post">
+    <main class="page-content" aria-label="Content">
+        <article>
+            <header class="header">
+                <h1 class="header-title">Reverse Engineering &#34;VAMPIR MMORPG&#34;</h1>
+                
+                
+                
+                <div class="post-meta">
+                    <time datetime="2026-11-29T12:00:00&#43;03:00" itemprop="datePublished"> 29 Nov 2026 </time>
+                </div>
+                
+            </header>
+            
+            <div class="page-content">
+<h1>VAMPIR</h1>
+<p>i like mmorpgs. i played a lot of them and every time i play one i end up
+thinking about the technical side more than the game itself. vampir is the
+new one from netmarble, it came out recently, and the first thing i checked
+was not the gameplay, it was the binaries folder.</p>
+<p>unreal engine 5.5.4, and the build machine's paths are still in there:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code>.rdata:000000014A434F58  text &quot;UTF-16LE&quot;, &#x27;Unreal Engine 5.5.4&#x27;,0
+.rdata:0000000149769680  text &quot;UTF-16LE&quot;, &#x27;E:\Work\UE5\Release-5.5\Engine\...&#x27;
+</code></pre></div>
+<p>this is the opposite problem from the last game i wrote about. mixmaster had
+no engine anybody knew, so every function had to be found by hand. here the
+layout is public and the hard part is working out which of the 176,300
+objects in the process are worth touching.</p>
+<p>what i wanted out of it was simple:</p>
+<ul>
+<li>boxes and names over actors</li>
+<li>skeletons drawn from real bone positions, not guessed</li>
+<li>change what my character is wearing</li>
+<li>change what my mount looks like</li>
+</ul>
+<p>everything here is rendering state in my own process. no packets, no server
+calls. i am not going to show how the dll gets in either.</p>
+<p><img alt="first esp" src="/posts/vampirreverseengineering/01-first-esp.png" />
+<em>day one. actors enumerated and printed into a console window.</em></p>
+<h2>getting the offsets</h2>
+<p><a href="https://github.com/Encryqed/Dumper-7">Dumper-7</a> gave me 819 headers and this
+log:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code>Found FChunkedFixedUObjectArray GObjects at offset 0xb552530
+Off::InSDK::ObjArray::FUObjectItemSize: 18
+Found FName::AppendString at Offset 0x15B98A0
+Found &#x27;FNamePool GNames&#x27; (lazy-init) at offset 0xB46ED80
+Off::UObject::Flags: 0x8
+Off::UObject::Index: 0xC
+Off::UObject::Class: 0x10
+Off::UObject::Name: 0x18
+Off::UFunction::FunctionFlags: 0xB0
+Off::InSDK::ULevel::Actors: 0xA0
+PE-Offset: 0x17E4E00
+PE-Index: 0x4F
+GWorld-Offset: 0xB6CFDB8
+</code></pre></div>
+<p>remember <code>Off::UFunction::FunctionFlags: 0xB0</code> and <code>PE-Offset: 0x17E4E00</code>.
+both come back later and one of them cost me a week.</p>
+<p>the array walk, 0x10000 per chunk and 0x18 per item:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-cpp" data-lang="cpp"><span class="n">Object</span><span class="w"> </span><span class="nf">ObjectAt</span><span class="p">(</span><span class="kt">int32_t</span><span class="w"> </span><span class="n">index</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">index</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">ObjectCount</span><span class="p">())</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">;</span>
+<span class="w">  </span><span class="k">constexpr</span><span class="w"> </span><span class="kt">int32_t</span><span class="w"> </span><span class="n">kPerChunk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">64</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1024</span><span class="p">;</span>
+<span class="w">  </span><span class="k">constexpr</span><span class="w"> </span><span class="kt">int32_t</span><span class="w"> </span><span class="n">kItemSize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x18</span><span class="p">;</span>
+
+<span class="w">  </span><span class="k">auto</span><span class="o">**</span><span class="w"> </span><span class="n">chunks</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">*</span><span class="k">reinterpret_cast</span><span class="o">&lt;</span><span class="kt">uint8_t</span><span class="o">***&gt;</span><span class="p">(</span><span class="n">g_base</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">offsets</span><span class="o">::</span><span class="n">kGObjects</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">chunks</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">uint8_t</span><span class="o">*</span><span class="w"> </span><span class="n">chunk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">chunks</span><span class="p">[</span><span class="n">index</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">kPerChunk</span><span class="p">];</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">chunk</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">;</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="o">*</span><span class="k">reinterpret_cast</span><span class="o">&lt;</span><span class="n">Object</span><span class="o">*&gt;</span><span class="p">(</span><span class="n">chunk</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">size_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">index</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">kPerChunk</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">kItemSize</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>176,300 objects, 80,131 names. i wrote a dump button so i could grep the whole
+thing offline, which is how i found basically every asset name in this post.</p>
+<p>names go through <code>FName::AppendString</code> at <code>0x15B98A0</code> rather than the pool,
+so nothing breaks when the entry header layout moves again:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-asm" data-lang="asm"><span class="c1">; FName::AppendString</span>
+<span class="err">015</span><span class="nf">B98A0</span><span class="w">  </span><span class="nv">mov</span><span class="w">     </span><span class="kt">qword</span><span class="w"> </span><span class="nv">ptr</span><span class="w"> </span><span class="p">[</span><span class="nb">rsp</span><span class="o">+</span><span class="mh">0x10</span><span class="p">],</span><span class="w"> </span><span class="nb">rbx</span>
+<span class="err">015</span><span class="nf">B98A5</span><span class="w">  </span><span class="nv">mov</span><span class="w">     </span><span class="kt">qword</span><span class="w"> </span><span class="nv">ptr</span><span class="w"> </span><span class="p">[</span><span class="nb">rsp</span><span class="o">+</span><span class="mh">0x18</span><span class="p">],</span><span class="w"> </span><span class="nb">rsi</span>
+<span class="err">015</span><span class="nf">B98AA</span><span class="w">  </span><span class="nv">push</span><span class="w">    </span><span class="nb">rdi</span>
+<span class="err">015</span><span class="nf">B98AB</span><span class="w">  </span><span class="nv">sub</span><span class="w">     </span><span class="nb">rsp</span><span class="p">,</span><span class="w"> </span><span class="mh">0x20</span>
+<span class="err">015</span><span class="nf">B98AF</span><span class="w">  </span><span class="nv">cmp</span><span class="w">     </span><span class="kt">byte</span><span class="w"> </span><span class="nv">ptr</span><span class="w"> </span><span class="p">[</span><span class="nv">rip</span><span class="o">+</span><span class="mh">0x9EB5271</span><span class="p">],</span><span class="w"> </span><span class="mi">0</span><span class="w">   </span><span class="c1">; pool initialised yet?</span>
+<span class="err">015</span><span class="nf">B98B6</span><span class="w">  </span><span class="nv">mov</span><span class="w">     </span><span class="nb">rsi</span><span class="p">,</span><span class="w"> </span><span class="nb">rdx</span><span class="w">                      </span><span class="c1">; FString* out</span>
+<span class="err">015</span><span class="nf">B98B9</span><span class="w">  </span><span class="nv">mov</span><span class="w">     </span><span class="nb">ebx</span><span class="p">,</span><span class="w"> </span><span class="kt">dword</span><span class="w"> </span><span class="nv">ptr</span><span class="w"> </span><span class="p">[</span><span class="nb">rcx</span><span class="p">]</span><span class="w">          </span><span class="c1">; ComparisonIndex</span>
+<span class="err">015</span><span class="nf">B98BB</span><span class="w">  </span><span class="nv">mov</span><span class="w">     </span><span class="nb">rdi</span><span class="p">,</span><span class="w"> </span><span class="nb">rcx</span>
+</code></pre></div>
+<p>it takes a stack buffer, so resolving a name costs no allocation.</p>
+<p>the first thing that wasted my time here was stupid. i was comparing class
+names against <code>"Character"</code> and matching nothing at all. turns out <code>FName</code>
+keeps whatever spelling was registered first, and in this game it is
+<code>ACHARACTER</code>, all caps. you can see it in the generated sdk if you actually
+read it, which i did not.</p>
+<h2>the esp</h2>
+<p>the walk is <code>GWorld</code> down to actors. all of these offsets came out of the
+generated headers, i did not find any of them in a disassembler:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code>UWorld              +0x030  PersistentLevel        ULevel*
+                    +0x178  Levels                 TArray&lt;ULevel*&gt;
+                    +0x1D8  OwningGameInstance     UGameInstance*
+UGameInstance       +0x038  LocalPlayers           TArray&lt;ULocalPlayer*&gt;
+UPlayer             +0x030  PlayerController       APlayerController*
+ULevel              +0x0A0  Actors                 TArray&lt;AActor*&gt;
+APlayerController   +0x350  AcknowledgedPawn       APawn*
+                    +0x360  PlayerCameraManager    APlayerCameraManager*
+APlayerCameraManager
+                    +0x1410 CameraCachePrivate     FCameraCacheEntry
+                      +0x10   POV                  FMinimalViewInfo
+</code></pre></div>
+<p>one thing that caught me: reading only <code>PersistentLevel</code> gives you about half
+the actors. vampir streams zones in, so monsters live in <code>Levels</code> too. you
+have to walk both:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-cpp" data-lang="cpp"><span class="k">template</span><span class="w"> </span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">Visitor</span><span class="o">&gt;</span>
+<span class="kt">void</span><span class="w"> </span><span class="n">ForEachActor</span><span class="p">(</span><span class="n">Object</span><span class="w"> </span><span class="n">world</span><span class="p">,</span><span class="w"> </span><span class="n">Visitor</span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">visit</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">Live</span><span class="p">(</span><span class="n">world</span><span class="p">))</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<span class="w">  </span><span class="k">const</span><span class="w"> </span><span class="n">Object</span><span class="w"> </span><span class="n">persistent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Read</span><span class="o">&lt;</span><span class="n">Object</span><span class="o">&gt;</span><span class="p">(</span><span class="n">world</span><span class="p">,</span><span class="w"> </span><span class="n">offsets</span><span class="o">::</span><span class="n">kWorldPersistentLevel</span><span class="p">);</span>
+<span class="w">  </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">levels</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Read</span><span class="o">&lt;</span><span class="n">Array</span><span class="o">&lt;</span><span class="n">Object</span><span class="o">&gt;&gt;</span><span class="p">(</span><span class="n">world</span><span class="p">,</span><span class="w"> </span><span class="n">offsets</span><span class="o">::</span><span class="n">kWorldLevels</span><span class="p">);</span>
+<span class="w">  </span><span class="k">const</span><span class="w"> </span><span class="kt">int32_t</span><span class="w"> </span><span class="n">level_count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">levels</span><span class="p">.</span><span class="n">Valid</span><span class="p">(</span><span class="mi">4096</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">levels</span><span class="p">.</span><span class="n">count</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int32_t</span><span class="w"> </span><span class="n">li</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span><span class="w"> </span><span class="n">li</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">level_count</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">li</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">Object</span><span class="w"> </span><span class="n">level</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">li</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">persistent</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">levels</span><span class="p">[</span><span class="n">li</span><span class="p">];</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">Live</span><span class="p">(</span><span class="n">level</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">(</span><span class="n">li</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">level</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">persistent</span><span class="p">))</span><span class="w"> </span><span class="k">continue</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">actors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Read</span><span class="o">&lt;</span><span class="n">Array</span><span class="o">&lt;</span><span class="n">Object</span><span class="o">&gt;&gt;</span><span class="p">(</span><span class="n">level</span><span class="p">,</span><span class="w"> </span><span class="n">offsets</span><span class="o">::</span><span class="n">kLevelActors</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">actors</span><span class="p">.</span><span class="n">Valid</span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">20</span><span class="p">))</span><span class="w"> </span><span class="k">continue</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int32_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">actors</span><span class="p">.</span><span class="n">count</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">const</span><span class="w"> </span><span class="n">Object</span><span class="w"> </span><span class="n">actor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">actors</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">Live</span><span class="p">(</span><span class="n">actor</span><span class="p">))</span><span class="w"> </span><span class="n">visit</span><span class="p">(</span><span class="n">actor</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3>not crashing</h3>
+<p>a page validity check is useless here, freed slots get reused within a frame.
+what holds up is asking <code>GObjects</code> whether the object still claims its index:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-cpp" data-lang="cpp"><span class="kt">bool</span><span class="w"> </span><span class="nf">Live</span><span class="p">(</span><span class="n">Object</span><span class="w"> </span><span class="n">object</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">object</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">nullptr</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">!</span><span class="n">Ready</span><span class="p">())</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+
+<span class="w">  </span><span class="c1">// A stale pointer usually fails here: the slot it claims either holds a</span>
+<span class="w">  </span><span class="c1">// different object or is outside the array entirely.</span>
+<span class="w">  </span><span class="k">const</span><span class="w"> </span><span class="kt">int32_t</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Read</span><span class="o">&lt;</span><span class="kt">int32_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">object</span><span class="p">,</span><span class="w"> </span><span class="n">offsets</span><span class="o">::</span><span class="n">kObjectIndex</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">index</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">ObjectAt</span><span class="p">(</span><span class="n">index</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">object</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">Read</span><span class="o">&lt;</span><span class="n">Object</span><span class="o">&gt;</span><span class="p">(</span><span class="n">object</span><span class="p">,</span><span class="w"> </span><span class="n">offsets</span><span class="o">::</span><span class="n">kObjectClass</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="n">Read</span><span class="o">&lt;</span><span class="kt">uint32_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">object</span><span class="p">,</span><span class="w"> </span><span class="n">offsets</span><span class="o">::</span><span class="n">kObjectFlags</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">offsets</span><span class="o">::</span><span class="n">kDeadObjectFlags</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>if <code>GObjects[object-&gt;InternalIndex]</code> does not point back at you, it is
+garbage. anything that still gets through hits an seh frame around the walk,
+so a bad read costs one frame instead of the process.</p>
+<h3>boxes</h3>
+<p>i started with the capsule. <code>ACHARACTER::CapsuleComponent</code> at <code>0x338</code>, radius
+and half height at <code>0x50C</code> and <code>0x508</code>. it works but the box is a fixed
+cylinder that does not care what the actor is doing, so a player on a mount
+gets a human sized box around a wolf.</p>
+<p><code>AActor::GetActorBounds</code> is reflected and gives the real thing. the param
+struct is in the sdk, and the padding is worth looking at:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-cpp" data-lang="cpp"><span class="c1">// SDK/Engine_parameters.hpp Actor_GetActorBounds</span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">GetActorBoundsParams</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">bool</span><span class="w"> </span><span class="n">only_colliding</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">pad0</span><span class="p">[</span><span class="mi">7</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{};</span>
+<span class="w">  </span><span class="n">sdk</span><span class="o">::</span><span class="n">Vector</span><span class="w"> </span><span class="n">origin</span><span class="p">;</span><span class="w">      </span><span class="c1">// doubles, not floats</span>
+<span class="w">  </span><span class="n">sdk</span><span class="o">::</span><span class="n">Vector</span><span class="w"> </span><span class="n">extent</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">bool</span><span class="w"> </span><span class="n">include_children</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">pad1</span><span class="p">[</span><span class="mi">7</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{};</span>
+<span class="p">};</span>
+</code></pre></div>
+<p>padding is the thing to watch. ue5 vectors are doubles, so both bools pad to
+8. a ue4 struct copied in here writes a bool into the middle of a vector.</p>
+<p>eight corners from origin and extent, twelve edges, project each one. the view
+basis gets built once per frame from the camera rotator so projecting a point
+is two dot products and a divide.</p>
+<video controls style="max-width:100%">
+  <source src="esp.mp4" type="video/mp4">
+</video>
+
+<p><em>boxes, names and distance in a populated area. the skeletons in there come
+from the next section.</em></p>
+<h2>skeletons, and the function that returned zero</h2>
+<p>this is the part i actually wanted to write about.</p>
+<p>the plan was normal. <code>GetNumBones</code> to get the count, <code>GetBoneName(i)</code> and
+<code>GetParentBone(name)</code> once per mesh to build a parent table, then
+<code>GetBoneTransform(name, RTS_World)</code> per bone per frame.</p>
+<p>every single call returned zero.</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code>[world] topology 0x1d0c0b78040: 0 bones
+[world] topology 0x1d06a2f10f0: 0 bones
+[world] topology 0x1d15e3b7090: 0 bones
+</code></pre></div>
+<p><code>GetNumBones</code> takes no arguments. there is no failure path. the object was
+alive, the <code>UFunction</code> resolved by name, the call came back without crashing
+and the answer was zero.</p>
+<p>my wrapper was the one everyone writes:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-cpp" data-lang="cpp"><span class="kt">void</span><span class="w"> </span><span class="nf">Invoke</span><span class="p">(</span><span class="n">Object</span><span class="w"> </span><span class="n">target</span><span class="p">,</span><span class="w"> </span><span class="n">Object</span><span class="w"> </span><span class="n">function</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="o">*</span><span class="w"> </span><span class="n">params</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">using</span><span class="w"> </span><span class="n">ProcessEventFn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">void</span><span class="p">(</span><span class="kr">__fastcall</span><span class="o">*</span><span class="p">)(</span><span class="kt">void</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="o">*</span><span class="p">);</span>
+<span class="w">  </span><span class="k">auto</span><span class="o">**</span><span class="w"> </span><span class="n">vtable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">*</span><span class="k">reinterpret_cast</span><span class="o">&lt;</span><span class="kt">void</span><span class="o">***&gt;</span><span class="p">(</span><span class="n">target</span><span class="p">);</span>
+<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="n">call</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">reinterpret_cast</span><span class="o">&lt;</span><span class="n">ProcessEventFn</span><span class="o">&gt;</span><span class="p">(</span><span class="n">vtable</span><span class="p">[</span><span class="mh">0x4F</span><span class="p">]);</span>
+<span class="w">  </span><span class="n">call</span><span class="p">(</span><span class="n">target</span><span class="p">,</span><span class="w"> </span><span class="n">function</span><span class="p">,</span><span class="w"> </span><span class="n">params</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>i checked the param struct three times. it is one <code>int32</code>, the sdk says so. i
+checked the vtable index, <code>0x4F</code>, the dumper says so. i checked
+<code>USkinnedMeshComponent::SkeletalMesh</code> at <code>0x520</code> in case i had the wrong
+component. all fine.</p>
+<p>so i gave up guessing and went to read <code>ProcessEvent</code> itself. the dumper told
+me where it is, <code>PE-Offset: 0x17E4E00</code>.</p>
+<h3>what ProcessEvent does before anything else</h3>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-asm" data-lang="asm"><span class="c1">; UObject::ProcessEvent(UFunction* rdx, void* r8)</span>
+<span class="err">017</span><span class="nf">E4E39</span><span class="w">  </span><span class="nv">test</span><span class="w">    </span><span class="nb">rcx</span><span class="p">,</span><span class="w"> </span><span class="nb">rcx</span>
+<span class="err">017</span><span class="nf">E4E3C</span><span class="w">  </span><span class="nv">je</span><span class="w">      </span><span class="mh">0x17E51CF</span><span class="w">                     </span><span class="c1">; this == null, bail</span>
+<span class="err">017</span><span class="nf">E4E42</span><span class="w">  </span><span class="nv">mov</span><span class="w">     </span><span class="nb">eax</span><span class="p">,</span><span class="w"> </span><span class="kt">dword</span><span class="w"> </span><span class="nv">ptr</span><span class="w"> </span><span class="p">[</span><span class="nb">rcx</span><span class="o">+</span><span class="mi">8</span><span class="p">]</span><span class="w">        </span><span class="c1">; UObject::ObjectFlags</span>
+<span class="err">017</span><span class="nf">E4E45</span><span class="w">  </span><span class="nv">shr</span><span class="w">     </span><span class="nb">eax</span><span class="p">,</span><span class="w"> </span><span class="mh">0x1E</span>
+<span class="err">017</span><span class="nf">E4E48</span><span class="w">  </span><span class="nv">not</span><span class="w">     </span><span class="nb">al</span>
+<span class="err">017</span><span class="nf">E4E4A</span><span class="w">  </span><span class="nv">test</span><span class="w">    </span><span class="nb">al</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span>
+<span class="err">017</span><span class="nf">E4E4C</span><span class="w">  </span><span class="nv">je</span><span class="w">      </span><span class="mh">0x17E51CF</span><span class="w">                     </span><span class="c1">; unreachable, bail</span>
+<span class="err">017</span><span class="nf">E4E52</span><span class="w">  </span><span class="nv">xor</span><span class="w">     </span><span class="nb">esi</span><span class="p">,</span><span class="w"> </span><span class="nb">esi</span>
+<span class="err">017</span><span class="nf">E4E54</span><span class="w">  </span><span class="nv">test</span><span class="w">    </span><span class="kt">dword</span><span class="w"> </span><span class="nv">ptr</span><span class="w"> </span><span class="p">[</span><span class="nb">rdx</span><span class="o">+</span><span class="mh">0xB0</span><span class="p">],</span><span class="w"> </span><span class="mh">0x400</span><span class="w">   </span><span class="c1">; &lt;-- here</span>
+<span class="err">017</span><span class="nf">E4E5E</span><span class="w">  </span><span class="nv">je</span><span class="w">      </span><span class="mh">0x17E4E92</span>
+<span class="c1">; native path</span>
+<span class="err">017</span><span class="nf">E4E60</span><span class="w">  </span><span class="nv">mov</span><span class="w">     </span><span class="nb">rax</span><span class="p">,</span><span class="w"> </span><span class="kt">qword</span><span class="w"> </span><span class="nv">ptr</span><span class="w"> </span><span class="p">[</span><span class="nb">rcx</span><span class="p">]</span>
+<span class="err">017</span><span class="nf">E4E66</span><span class="w">  </span><span class="nv">call</span><span class="w">    </span><span class="kt">qword</span><span class="w"> </span><span class="nv">ptr</span><span class="w"> </span><span class="p">[</span><span class="nb">rax</span><span class="o">+</span><span class="mh">0x280</span><span class="p">]</span><span class="w">         </span><span class="c1">; GetFunctionCallspace</span>
+<span class="err">017</span><span class="nf">E4E6C</span><span class="w">  </span><span class="nv">mov</span><span class="w">     </span><span class="nb">ebx</span><span class="p">,</span><span class="w"> </span><span class="nb">eax</span>
+<span class="err">017</span><span class="nf">E4E6E</span><span class="w">  </span><span class="nv">test</span><span class="w">    </span><span class="nb">al</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="w">                         </span><span class="c1">; Remote</span>
+<span class="err">017</span><span class="nf">E4E70</span><span class="w">  </span><span class="nv">je</span><span class="w">      </span><span class="mh">0x17E4E8D</span>
+<span class="err">017</span><span class="nf">E4E86</span><span class="w">  </span><span class="nv">call</span><span class="w">    </span><span class="kt">qword</span><span class="w"> </span><span class="nv">ptr</span><span class="w"> </span><span class="p">[</span><span class="nb">r10</span><span class="o">+</span><span class="mh">0x288</span><span class="p">]</span><span class="w">         </span><span class="c1">; CallRemoteFunction</span>
+<span class="err">017</span><span class="nf">E4E8D</span><span class="w">  </span><span class="nv">test</span><span class="w">    </span><span class="nb">bl</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="w">                         </span><span class="c1">; Absorbed</span>
+<span class="err">017</span><span class="nf">E4E90</span><span class="w">  </span><span class="nv">jmp</span><span class="w">     </span><span class="mh">0x17E4E95</span>
+<span class="c1">; script path</span>
+<span class="err">017</span><span class="nf">E4E92</span><span class="w">  </span><span class="nv">cmp</span><span class="w">     </span><span class="kt">dword</span><span class="w"> </span><span class="nv">ptr</span><span class="w"> </span><span class="p">[</span><span class="nb">rdx</span><span class="o">+</span><span class="mh">0x68</span><span class="p">],</span><span class="w"> </span><span class="nb">esi</span><span class="w">     </span><span class="c1">; Script.ArrayNum == 0 ?</span>
+<span class="err">017</span><span class="nf">E4E95</span><span class="w">  </span><span class="nv">je</span><span class="w">      </span><span class="mh">0x17E51CF</span><span class="w">                     </span><span class="c1">; &lt;-- bail</span>
+<span class="err">017</span><span class="nf">E4E9B</span><span class="w">  </span><span class="nv">mov</span><span class="w">     </span><span class="nb">rcx</span><span class="p">,</span><span class="w"> </span><span class="kt">qword</span><span class="w"> </span><span class="nv">ptr</span><span class="w"> </span><span class="p">[</span><span class="nb">rdi</span><span class="o">+</span><span class="mh">0xC8</span><span class="p">]</span><span class="w">     </span><span class="c1">; into the interpreter</span>
+</code></pre></div>
+<p><code>rdx</code> is the <code>UFunction</code>, and <code>+0xB0</code> is <code>FunctionFlags</code>, the offset the
+dumper already printed. the other flag tests further down the function
+confirm it is the right field:</p>
+<table>
+<thead>
+<tr>
+<th>site</th>
+<th>mask</th>
+<th><code>EFunctionFlags</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>017E4E54</code></td>
+<td><code>0x400</code></td>
+<td><code>Native</code></td>
+</tr>
+<tr>
+<td><code>017E4EB7</code></td>
+<td><code>0x8000</code></td>
+<td><code>UbergraphFunction</code></td>
+</tr>
+<tr>
+<td><code>017E500B</code></td>
+<td><code>0x400000</code></td>
+<td><code>HasOutParms</code></td>
+</tr>
+</tbody>
+</table>
+<p>the native branch eventually lands in <code>UFunction::Invoke</code> at <code>0x16B73F0</code>,
+which is where the compiled c++ body actually gets called:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-asm" data-lang="asm"><span class="err">016</span><span class="nf">B7463</span><span class="w">  </span><span class="nv">ff</span><span class="w"> </span><span class="mi">95</span><span class="w"> </span><span class="nv">d8</span><span class="w"> </span><span class="mi">00</span><span class="w"> </span><span class="mi">00</span><span class="w"> </span><span class="mi">00</span><span class="w">    </span><span class="nv">call</span><span class="w">    </span><span class="kt">qword</span><span class="w"> </span><span class="nv">ptr</span><span class="w"> </span><span class="p">[</span><span class="nb">rbp</span><span class="o">+</span><span class="mh">0xD8</span><span class="p">]</span><span class="w">   </span><span class="c1">; UFunction::ExecFunction</span>
+</code></pre></div>
+<p><code>Off::UFunction::ExecFunction: 0xD8</code>, also straight from the dumper log. so
+the native path reaches real code and the script path does not.</p>
+<p>both <code>je</code>s at <code>0x17E4E4C</code> and <code>0x17E4E95</code> land on <code>0x17E51CF</code>, which is
+nothing but the epilogue:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-asm" data-lang="asm"><span class="err">017</span><span class="nf">E51CF</span><span class="w">  </span><span class="nv">mov</span><span class="w">     </span><span class="nb">rcx</span><span class="p">,</span><span class="w"> </span><span class="kt">qword</span><span class="w"> </span><span class="nv">ptr</span><span class="w"> </span><span class="p">[</span><span class="nb">rbp</span><span class="o">+</span><span class="mh">0xC0</span><span class="p">]</span>
+<span class="err">017</span><span class="nf">E51D6</span><span class="w">  </span><span class="nv">xor</span><span class="w">     </span><span class="nb">rcx</span><span class="p">,</span><span class="w"> </span><span class="nb">rbp</span>
+<span class="err">017</span><span class="nf">E51D9</span><span class="w">  </span><span class="nv">call</span><span class="w">    </span><span class="nv">__security_check_cookie</span>
+<span class="err">017</span><span class="nf">E51DE</span><span class="w">  </span><span class="nv">mov</span><span class="w">     </span><span class="nb">rbx</span><span class="p">,</span><span class="w"> </span><span class="kt">qword</span><span class="w"> </span><span class="nv">ptr</span><span class="w"> </span><span class="p">[</span><span class="nb">rbp</span><span class="o">+</span><span class="mh">0x128</span><span class="p">]</span>
+<span class="err">017</span><span class="nf">E51E5</span><span class="w">  </span><span class="nv">lea</span><span class="w">     </span><span class="nb">rsp</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nb">rbp</span><span class="o">+</span><span class="mh">0xD0</span><span class="p">]</span>
+<span class="err">017</span><span class="nf">E51EC</span><span class="w">  </span><span class="nv">pop</span><span class="w">     </span><span class="nb">r15</span>
+<span class="nf">...</span>
+<span class="err">017</span><span class="nf">E51F6</span><span class="w">  </span><span class="nv">pop</span><span class="w">     </span><span class="nb">rbp</span>
+</code></pre></div>
+<p>as pseudocode:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="kt">void</span><span class="w"> </span><span class="kr">__fastcall</span><span class="w"> </span><span class="n">UObject</span><span class="o">::</span><span class="n">ProcessEvent</span><span class="p">(</span><span class="n">UObject</span><span class="w"> </span><span class="o">*</span><span class="n">this</span><span class="p">,</span><span class="w"> </span><span class="n">UFunction</span><span class="w"> </span><span class="o">*</span><span class="n">Function</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">Parms</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="o">!</span><span class="n">this</span><span class="w"> </span><span class="p">)</span>
+<span class="w">    </span><span class="k">return</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="p">(</span><span class="o">~</span><span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="n">_DWORD</span><span class="w"> </span><span class="o">*</span><span class="p">)(</span><span class="n">this</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">8</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">30</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">)</span><span class="w">    </span><span class="c1">// IsUnreachable()</span>
+<span class="w">    </span><span class="k">return</span><span class="p">;</span>
+
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="n">_DWORD</span><span class="w"> </span><span class="o">*</span><span class="p">)(</span><span class="n">Function</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mh">0xB0</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mh">0x400</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">)</span><span class="w">  </span><span class="c1">// FUNC_Native</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="n">callspace</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="o">*</span><span class="n">this</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mh">0x280</span><span class="p">))(</span><span class="n">this</span><span class="p">,</span><span class="w"> </span><span class="n">Function</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">callspace</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">)</span>
+<span class="w">      </span><span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="o">*</span><span class="n">this</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mh">0x288</span><span class="p">))(</span><span class="n">this</span><span class="p">,</span><span class="w"> </span><span class="n">Function</span><span class="p">,</span><span class="w"> </span><span class="n">Parms</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="n">callspace</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">)</span>
+<span class="w">      </span><span class="k">return</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="o">*</span><span class="p">(</span><span class="n">_DWORD</span><span class="w"> </span><span class="o">*</span><span class="p">)(</span><span class="n">Function</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mh">0x68</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">)</span><span class="w">       </span><span class="c1">// Script.Num() == 0</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="c1">// FFrame setup, locals, interpreter ...</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><code>+0x68</code> is the count of <code>UStruct::Script</code>, the blueprint bytecode array. you
+can work that out from the offsets the dumper already gave us: <code>SuperStruct</code>
+at <code>0x40</code>, <code>Children</code> <code>0x48</code>, <code>ChildProperties</code> <code>0x50</code>, <code>PropertiesSize</code>
+<code>0x58</code>, <code>MinAlignment</code> <code>0x5C</code>, then the <code>TArray</code> at <code>0x60</code> with its count at
+<code>0x68</code>.</p>
+<p>so here is the whole bug. <code>GetNumBones</code> is a native c++ function exposed to
+blueprint. it has no bytecode. if you call <code>ProcessEvent</code> without
+<code>FUNC_Native</code> set, the engine takes the script path, sees <code>Script.Num() == 0</code>,
+and returns at instruction <code>0x17E4E95</code> without ever touching your parameter
+block.</p>
+<p>no crash. no error. no return value. the struct you passed in comes back
+exactly as you sent it, and since you zero initialised it, you read zero.</p>
+<p>the annoying part is that the generated sdk already does this correctly and i
+had been looking at it the whole time:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-cpp" data-lang="cpp"><span class="c1">// SDK/Engine_functions.cpp</span>
+<span class="n">int32</span><span class="w"> </span><span class="nf">USkinnedMeshComponent::GetNumBones</span><span class="p">()</span><span class="w"> </span><span class="k">const</span>
+<span class="p">{</span>
+<span class="w">	</span><span class="k">static</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">UFunction</span><span class="o">*</span><span class="w"> </span><span class="n">Func</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">;</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">Func</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">)</span>
+<span class="w">		</span><span class="n">Func</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Class</span><span class="o">-&gt;</span><span class="n">GetFunction</span><span class="p">(</span><span class="s">"SkinnedMeshComponent"</span><span class="p">,</span><span class="w"> </span><span class="s">"GetNumBones"</span><span class="p">);</span>
+
+<span class="w">	</span><span class="n">Params</span><span class="o">::</span><span class="n">SkinnedMeshComponent_GetNumBones</span><span class="w"> </span><span class="n">Parms</span><span class="p">{};</span>
+
+<span class="w">	</span><span class="k">auto</span><span class="w"> </span><span class="n">Flgs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Func</span><span class="o">-&gt;</span><span class="n">FunctionFlags</span><span class="p">;</span>
+<span class="w">	</span><span class="n">Func</span><span class="o">-&gt;</span><span class="n">FunctionFlags</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="mh">0x400</span><span class="p">;</span><span class="w">      </span><span class="c1">// force the native branch</span>
+
+<span class="w">	</span><span class="n">UObject</span><span class="o">::</span><span class="n">ProcessEvent</span><span class="p">(</span><span class="n">Func</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">Parms</span><span class="p">);</span>
+
+<span class="w">	</span><span class="n">Func</span><span class="o">-&gt;</span><span class="n">FunctionFlags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Flgs</span><span class="p">;</span><span class="w">        </span><span class="c1">// then put it back</span>
+
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="n">Parms</span><span class="p">.</span><span class="n">ReturnValue</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>two lines. i read past them every time because they look like noise.</p>
+<h3>the fix</h3>
+<p>set the flag, call, put it back. it goes back because while that bit is set
+the game's own blueprint dispatch for that function also takes the native
+path, and i do not want to change the game's behaviour for a frame:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-cpp" data-lang="cpp"><span class="kt">void</span><span class="w"> </span><span class="nf">Invoke</span><span class="p">(</span><span class="n">Object</span><span class="w"> </span><span class="n">target</span><span class="p">,</span><span class="w"> </span><span class="n">Object</span><span class="w"> </span><span class="n">function</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="o">*</span><span class="w"> </span><span class="n">params</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">Live</span><span class="p">(</span><span class="n">target</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">function</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+
+<span class="w">  </span><span class="k">auto</span><span class="o">*</span><span class="w"> </span><span class="n">flags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">reinterpret_cast</span><span class="o">&lt;</span><span class="kt">uint32_t</span><span class="o">*&gt;</span><span class="p">(</span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">char</span><span class="o">*&gt;</span><span class="p">(</span><span class="n">function</span><span class="p">)</span><span class="w"> </span><span class="o">+</span>
+<span class="w">                                            </span><span class="n">offsets</span><span class="o">::</span><span class="n">kFunctionFlags</span><span class="p">);</span>
+<span class="w">  </span><span class="k">const</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">saved</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">*</span><span class="n">flags</span><span class="p">;</span>
+<span class="w">  </span><span class="o">*</span><span class="n">flags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">saved</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">offsets</span><span class="o">::</span><span class="n">kFunctionNative</span><span class="p">;</span>
+
+<span class="w">  </span><span class="k">using</span><span class="w"> </span><span class="n">ProcessEventFn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">void</span><span class="p">(</span><span class="kr">__fastcall</span><span class="o">*</span><span class="p">)(</span><span class="kt">void</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="o">*</span><span class="p">);</span>
+<span class="w">  </span><span class="k">auto</span><span class="o">**</span><span class="w"> </span><span class="n">vtable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">*</span><span class="k">reinterpret_cast</span><span class="o">&lt;</span><span class="kt">void</span><span class="o">***&gt;</span><span class="p">(</span><span class="n">target</span><span class="p">);</span>
+<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="n">call</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">reinterpret_cast</span><span class="o">&lt;</span><span class="n">ProcessEventFn</span><span class="o">&gt;</span><span class="p">(</span><span class="n">vtable</span><span class="p">[</span><span class="n">offsets</span><span class="o">::</span><span class="n">kProcessEventIndex</span><span class="p">]);</span>
+<span class="w">  </span><span class="n">call</span><span class="p">(</span><span class="n">target</span><span class="p">,</span><span class="w"> </span><span class="n">function</span><span class="p">,</span><span class="w"> </span><span class="n">params</span><span class="p">);</span>
+
+<span class="w">  </span><span class="o">*</span><span class="n">flags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">saved</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>same meshes, immediately:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code>[world] topology 0x1d0c0b78040: 205 bones
+[world] topology 0x1d06a2f10f0: 74 bones
+[world] topology 0x1d15e3b7090: 60 bones
+</code></pre></div>
+<p>205 on a player, 74 and 60 on two mounts.</p>
+<p><img alt="skeletons" src="/posts/vampirreverseengineering/02-esp-skeletons.png" />
+<em>same call path that was returning zero five minutes earlier.</em></p>
+<h3>making it not kill the framerate</h3>
+<p>four engine calls per bone per frame is not a budget. two of them never
+change though. bone names and parent indices are fixed for a given mesh asset,
+so i build that table once and cache it on the asset pointer.</p>
+<p>building a 205 bone table is 410 <code>ProcessEvent</code> calls which is way too much
+for one frame, so the build is resumable. it runs with a 3 ms deadline and
+returns <code>nullptr</code> until it is done, picking up next frame where it stopped.
+if a parent index points at or after its own child the table is wrong for that
+skeleton, so the asset gets marked rejected and never retried.</p>
+<p>that leaves one <code>GetBoneTransform</code> per bone per frame, capped at 4096 bones
+total, only for actors in front of the camera.</p>
+<h2>the skin changer</h2>
+<p>now the part i actually wanted from the start.</p>
+<p>a vampir character is not one mesh. the costume pieces are separate components
+hanging off the root, and when you look at the class in the sdk it is already
+good news:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-cpp" data-lang="cpp"><span class="k">class</span><span class="w"> </span><span class="nc">UNnModularPartsComponent</span><span class="w"> </span><span class="k">final</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">USkeletalMeshComponent</span>
+</code></pre></div>
+<p>it inherits <code>USkeletalMeshComponent</code>, so the stock setters work on it
+unchanged.</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code>UNnModularPartsComponent
+  USkinnedMeshComponent  +0x520  SkeletalMesh              USkeletalMesh*
+  UNnModularPartsComponent
+                         +0xF69  PartsType                 EPartsType
+                         +0xF70  DefaultSkeletalMeshSOPtr
+                         +0xF98  SocketName                FName
+                         +0xFA1  bLeaderPose               bool
+                         +0xFA2  RenderHead                bool
+</code></pre></div>
+<p><code>PartsType</code> is the slot, <code>EPartsType</code> in <code>NnNetwork_structs.hpp</code>: hair 0,
+head 1, body 2, wing 3. <code>bLeaderPose</code> at <code>0xFA1</code> is why the pieces stay
+glued to the character, they leader pose off the owner's <code>ACHARACTER::Mesh</code>
+at <code>0x328</code> instead of animating themselves.</p>
+<p>one thing that is missing from the dump: <code>AActor::OwnedComponents</code> is a <code>TSet</code>
+and it is not a <code>UPROPERTY</code>, so dumper-7 has no offset for it. but
+<code>USceneComponent::AttachChildren</code> at <code>0xC8</code> is reflected and reaches the same
+components, so i walk that breadth first from the root with the queue capped
+at 64.</p>
+<h3>finding the meshes</h3>
+<p>i grepped the object dump for skeletal meshes and the names do all the work:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code>/Game/RED/Mesh/PC/CommonF/Body/SKM_CostumeArmor_DarkMageF_Armor_103
+/Game/RED/Mesh/PC/CommonF/Body/SKM_CostumeArmor_FighterF_Armor_104
+/Game/RED/Mesh/PC/CommonF/Body/SKM_CostumeArmor_SwordManF_Hair_601
+</code></pre></div>
+<p><code>SKM_CostumeArmor_&lt;Set&gt;_&lt;Part&gt;_&lt;Id&gt;</code>. split on the part token and the set name
+falls out of the prefix plus the id. no data table lookup anywhere:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-cpp" data-lang="cpp"><span class="kt">bool</span><span class="w"> </span><span class="nf">SplitAsset</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span><span class="w"> </span><span class="n">asset</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">*</span><span class="w"> </span><span class="n">set</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">*</span><span class="w"> </span><span class="n">part</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">static</span><span class="w"> </span><span class="k">constexpr</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="w"> </span><span class="n">kParts</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="s">"_Armor_"</span><span class="p">,</span><span class="w"> </span><span class="s">"_Hair_"</span><span class="p">,</span><span class="w"> </span><span class="s">"_Wing_"</span><span class="p">,</span><span class="w"> </span><span class="s">"_Head_"</span><span class="p">};</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">asset</span><span class="p">.</span><span class="n">rfind</span><span class="p">(</span><span class="s">"SKM_Costume"</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="w"> </span><span class="n">token</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">kParts</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">at</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">asset</span><span class="p">.</span><span class="n">rfind</span><span class="p">(</span><span class="n">token</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">at</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">::</span><span class="n">npos</span><span class="p">)</span><span class="w"> </span><span class="k">continue</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">prefix</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">asset</span><span class="p">.</span><span class="n">substr</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">at</span><span class="p">);</span>
+<span class="w">    </span><span class="o">*</span><span class="n">part</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">(</span><span class="n">token</span><span class="p">.</span><span class="n">substr</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">token</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">2</span><span class="p">));</span>
+<span class="w">    </span><span class="o">*</span><span class="n">set</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">prefix</span><span class="p">.</span><span class="n">substr</span><span class="p">(</span><span class="n">prefix</span><span class="p">.</span><span class="n">rfind</span><span class="p">(</span><span class="sc">'_'</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"_"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">asset</span><span class="p">.</span><span class="n">substr</span><span class="p">(</span><span class="n">at</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">token</span><span class="p">.</span><span class="n">size</span><span class="p">());</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><img alt="skin page" src="/posts/vampirreverseengineering/03-skin-page.png" />
+<em>sets grouped out of a GObjects scan filtered to USkeletalMesh.</em></p>
+<h3>why writing the pointer is not enough</h3>
+<p>i wrote the new mesh pointer into <code>0x520</code> directly and nothing happened on
+screen. the pointer changed, the character did not. the render proxy was built
+from the old mesh and nobody told it to rebuild.</p>
+<p>so it has to go through <code>SetSkeletalMeshAsset</code>, which is reflected, which is
+why the <code>ProcessEvent</code> thing above had to be solved first.</p>
+<h3>the costume comes out in the wrong textures</h3>
+<p>next problem. the mesh changes and the character is wearing darkmage armour
+with fighter textures on it.</p>
+<p>a skeletal mesh component does not draw with the mesh asset's materials. it
+draws with its own list, and that list was filled in from whatever mesh it had
+when it spawned. swapping the asset does not refill it.</p>
+<p>the asset's real list is right next door:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code>USkeletalMesh   +0x0F0  Skeleton       USkeleton*
+                +0x198  Materials      TArray&lt;FSkeletalMaterial&gt;
+
+FSkeletalMaterial, stride 0x28
+                +0x00   MaterialInterface    UMaterialInterface*
+</code></pre></div>
+<p>so after the mesh swap, one <code>SetMaterial</code> per element:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-cpp" data-lang="cpp"><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">materials</span><span class="w"> </span><span class="o">=</span>
+<span class="w">    </span><span class="n">sdk</span><span class="o">::</span><span class="n">Read</span><span class="o">&lt;</span><span class="n">sdk</span><span class="o">::</span><span class="n">Array</span><span class="o">&lt;</span><span class="kt">uint8_t</span><span class="o">&gt;&gt;</span><span class="p">(</span><span class="n">mesh</span><span class="p">,</span><span class="w"> </span><span class="n">sdk</span><span class="o">::</span><span class="n">offsets</span><span class="o">::</span><span class="n">kSkeletalMeshMaterials</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">materials</span><span class="p">.</span><span class="n">Valid</span><span class="p">(</span><span class="mi">64</span><span class="p">))</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int32_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">materials</span><span class="p">.</span><span class="n">count</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">void</span><span class="o">*</span><span class="w"> </span><span class="n">material</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">*</span><span class="k">reinterpret_cast</span><span class="o">&lt;</span><span class="kt">void</span><span class="o">*</span><span class="w"> </span><span class="k">const</span><span class="o">*&gt;</span><span class="p">(</span>
+<span class="w">      </span><span class="n">materials</span><span class="p">.</span><span class="n">data</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">size_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">kSkeletalMaterialStride</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">sdk</span><span class="o">::</span><span class="n">Live</span><span class="p">(</span><span class="n">material</span><span class="p">))</span><span class="w"> </span><span class="k">continue</span><span class="p">;</span>
+<span class="w">  </span><span class="n">SetMaterialParams</span><span class="w"> </span><span class="n">slot</span><span class="p">;</span>
+<span class="w">  </span><span class="n">slot</span><span class="p">.</span><span class="n">element</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">  </span><span class="n">slot</span><span class="p">.</span><span class="n">material</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">material</span><span class="p">;</span>
+<span class="w">  </span><span class="n">sdk</span><span class="o">::</span><span class="n">Invoke</span><span class="p">(</span><span class="n">component</span><span class="p">,</span><span class="w"> </span><span class="n">set_material</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">slot</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><img alt="costume applied" src="/posts/vampirreverseengineering/04-costume-applied.png" /></p>
+<video controls style="max-width:100%">
+  <source src="player-skin.mp4" type="video/mp4">
+</video>
+
+<p><em>scan, pick a set, apply. hair, body and wing go into their slots together
+because they share the set token in the asset name. restore puts the
+originals back.</em></p>
+<p><code>Skeleton</code> at <code>0xF0</code> is the guard. if you put a part on a character with a
+different skeleton it binds to bones that are not there and folds into a pile
+at the origin, so i compare the two pointers first and skip if they differ.</p>
+<h2>mounts</h2>
+<p>i thought mounts would take ten minutes. they did not.</p>
+<p>first problem, <code>ANnVehicle</code> has no parts components at all:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-cpp" data-lang="cpp"><span class="k">class</span><span class="w"> </span><span class="nc">ANnVehicle</span><span class="w"> </span><span class="k">final</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">AModularCharacter</span><span class="p">,</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">INnMeshInterface</span><span class="p">,</span><span class="w"> </span><span class="p">...</span>
+</code></pre></div>
+<p>it has the same <code>AModularCharacter</code> base as the player, so the whole mount is
+one mesh sitting in <code>ACHARACTER::Mesh</code> at <code>0x328</code>. that part is fine, same
+setter works.</p>
+<p>second problem, finding the actor. <code>ACHARACTER::BasedMovement</code> at <code>0x340</code>
+should have it. mounted, <code>MovementBase</code> reads:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code>BasedMovement.MovementBase  -&gt;  LandscapeStreamingProxy
+</code></pre></div>
+<p>the terrain. the player is based on the ground, not on the wolf.
+<code>GetMovementBaseActor</code> gives the same answer. vampir does not attach the rider
+to the vehicle through the engine at all, so there is no pointer to follow
+from one to the other.</p>
+<p>no amount of reading the sdk tells you this by the way. the field is right
+there and correctly typed, you only find out by reading it at runtime and
+looking at what comes back.</p>
+<p>so the mount gets found by distance, which is ugly but it is what the data
+supports:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-cpp" data-lang="cpp"><span class="n">sdk</span><span class="o">::</span><span class="n">Object</span><span class="w"> </span><span class="nf">MountedVehicle</span><span class="p">(</span><span class="n">sdk</span><span class="o">::</span><span class="n">Object</span><span class="w"> </span><span class="n">world</span><span class="p">,</span><span class="w"> </span><span class="n">sdk</span><span class="o">::</span><span class="n">Object</span><span class="w"> </span><span class="n">pawn</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">const</span><span class="w"> </span><span class="n">sdk</span><span class="o">::</span><span class="n">Vector</span><span class="w"> </span><span class="n">pawn_loc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sdk</span><span class="o">::</span><span class="n">ActorLocation</span><span class="p">(</span><span class="n">pawn</span><span class="p">);</span>
+<span class="w">  </span><span class="kt">double</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">500.0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">500.0</span><span class="p">;</span>
+<span class="w">  </span><span class="n">sdk</span><span class="o">::</span><span class="n">Object</span><span class="w"> </span><span class="n">mount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">sdk</span><span class="o">::</span><span class="n">ForEachActor</span><span class="p">(</span><span class="n">world</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="o">&amp;</span><span class="p">](</span><span class="n">sdk</span><span class="o">::</span><span class="n">Object</span><span class="w"> </span><span class="n">actor</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">actor</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">pawn</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">sdk</span><span class="o">::</span><span class="n">ClassName</span><span class="p">(</span><span class="n">actor</span><span class="p">).</span><span class="n">find</span><span class="p">(</span><span class="s">"Vehicle"</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">::</span><span class="n">npos</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">sdk</span><span class="o">::</span><span class="n">Vector</span><span class="w"> </span><span class="n">loc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sdk</span><span class="o">::</span><span class="n">ActorLocation</span><span class="p">(</span><span class="n">actor</span><span class="p">);</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">dx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">loc</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">pawn_loc</span><span class="p">.</span><span class="n">x</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">dy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">loc</span><span class="p">.</span><span class="n">y</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">pawn_loc</span><span class="p">.</span><span class="n">y</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">dz</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">loc</span><span class="p">.</span><span class="n">z</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">pawn_loc</span><span class="p">.</span><span class="n">z</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">dist</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dx</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">dx</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">dy</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">dy</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">dz</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">dz</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">dist</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">best</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dist</span><span class="p">;</span>
+<span class="w">      </span><span class="n">mount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">actor</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">mount</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>nearest actor with <code>Vehicle</code> in its class name inside five metres. the swap
+itself worked on the first try:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code>mount skin applied: SKM_Wolf_01 -&gt; SKM_Cerberus03
+mount skin applied: SKM_Wolf_01 -&gt; SKM_AncientElk
+mount skin applied: SKM_Wolf_01 -&gt; SKM_Mountaingoat01
+</code></pre></div>
+<p>and the cerberus stood there in a t-pose.</p>
+<h3>the animbp does not follow the mesh</h3>
+<p><code>SetSkeletalMeshAsset</code> does not touch <code>AnimScriptInstance</code>. so <code>ABP_Wolf_C</code> is
+still running on the component, evaluating against a cerberus skeleton that
+does not have the bones it is asking for, and every bone just keeps its bind
+transform.</p>
+<p>i tried <code>SetAnimInstanceClass(nullptr)</code> thinking the engine would pick the
+right one. it does not. it runs nothing, which looks exactly the same.</p>
+<p>the answer was sitting in the object dump. every vehicle ships its own animbp
+right next to its mesh:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code>[00167535] AnimBlueprintGeneratedClass /Game/RED/Mesh/Vehicle/Wolf/ABP/SABP_Wolf.SABP_Wolf_C
+[00167551] AnimBlueprintGeneratedClass /Game/RED/Mesh/Vehicle/Wolf/ABP/ABP_Wolf.ABP_Wolf_C
+[00174872] AnimBlueprintGeneratedClass /Game/RED/Mesh/Vehicle/Cerberus/ABP/ABP_Cerberus.ABP_Cerberus_C
+[00174056] AnimBlueprintGeneratedClass /Game/RED/Mesh/Vehicle/Mountaingoat/ABP/ABP_Mountaingoat.ABP_Mountaingoat_C
+</code></pre></div>
+<p><code>SKM_Wolf_01</code> goes with <code>ABP_Wolf_C</code>. so the join key is the animal name:
+strip <code>SKM_</code>, stop at the first digit or underscore.</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-cpp" data-lang="cpp"><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="nf">AnimalOf</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span><span class="w"> </span><span class="n">mesh_name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">mesh_name</span><span class="p">.</span><span class="n">rfind</span><span class="p">(</span><span class="s">"SKM_"</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="p">{};</span>
+<span class="w">  </span><span class="kt">size_t</span><span class="w"> </span><span class="n">end</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span>
+<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">end</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">mesh_name</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="n">std</span><span class="o">::</span><span class="n">isdigit</span><span class="p">(</span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="o">&gt;</span><span class="p">(</span><span class="n">mesh_name</span><span class="p">[</span><span class="n">end</span><span class="p">]))</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">         </span><span class="n">mesh_name</span><span class="p">[</span><span class="n">end</span><span class="p">]</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="sc">'_'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="o">++</span><span class="n">end</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">mesh_name</span><span class="p">.</span><span class="n">substr</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="n">end</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">4</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>all fifteen vehicle meshes in the dump follow it:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code>SKM_Cerberus03      SKM_DarkGargoyle01  SKM_DarkGargoyle13  SKM_DarkGargoyle23
+SKM_Mountaingoat01  SKM_Mountaingoat13  SKM_Mountaingoat14  SKM_Mountaingoat23
+SKM_RageBoar03      SKM_RageBoar13      SKM_ThornSpider01   SKM_ThornSpider03
+SKM_Wolf_01         SKM_Wolf_14         SKM_Wolf_33
+</code></pre></div>
+<p>mesh first, then <code>SetAnimInstanceClass</code> with the matched class, and it walks.</p>
+<p><img alt="mount and costume swapped together" src="/posts/vampirreverseengineering/06-mount-and-costume.png" />
+<em>mount mesh replaced and the matching <code>ABP</code> attached, so it animates instead
+of t-posing. the costume on the rider is a separate set of parts component
+swaps.</em></p>
+<video controls style="max-width:100%">
+  <source src="mount-skin.mp4" type="video/mp4">
+</video>
+
+<p><em>swapping the vehicle mesh while mounted, then riding it. without the
+<code>SetAnimInstanceClass</code> call this clip would be a wolf shaped statue sliding
+across the map.</em></p>
+<p>materials get skipped across species. a wolf and a gargoyle have different
+slot counts so copying by index paints the wrong parts of the wrong body.</p>
+<blockquote>
+<p>my first version of this searched <code>GObjects</code> once per mount mesh to find the
+animbp. fifteen meshes against 176,300 objects, every live object costing an
+<code>AppendString</code> call, is 2.6 million name resolutions. the client froze for
+several seconds every time i pressed scan lol. now it builds a name to class
+map in the same pass that collects the meshes.</p>
+</blockquote>
+<h2>two things about the harness</h2>
+<p><strong>the overlay is its own window.</strong> vampir renders with d3d12 and a correct
+<code>Present</code> hook there has to wait on the frame fence before a command allocator
+can be reset. i did not do that at first and it crashed. a layered colour
+keyed window with its own d3d11 device costs one window and none of that
+trouble:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-cpp" data-lang="cpp"><span class="n">WS_EX_TOPMOST</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">WS_EX_LAYERED</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">WS_EX_TRANSPARENT</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">WS_EX_NOACTIVATE</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">WS_EX_TOOLWINDOW</span>
+<span class="n">SetLayeredWindowAttributes</span><span class="p">(</span><span class="n">overlay</span><span class="p">,</span><span class="w"> </span><span class="n">RGB</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="mi">255</span><span class="p">,</span><span class="w"> </span><span class="n">LWA_COLORKEY</span><span class="p">);</span>
+</code></pre></div>
+<p>black is the key colour so anything i do not draw is a hole.
+<code>WS_EX_TRANSPARENT</code> gets cleared only while the menu is open so imgui can take
+clicks. the client rect gets read every frame, which handles moving, resizing
+and alt tab without any resize hook.</p>
+<p><strong>everything runs on my own thread.</strong> the normal advice is that <code>ProcessEvent</code>
+needs a game thread callgate because it touches thread local script state. i
+built one, a <code>WH_GETMESSAGE</code> hook with a job queue. then i noticed the hook was
+never firing and the overlay had been calling <code>ProcessEvent</code> from its own
+thread the entire session anyway. bone transforms, bounds, mesh swaps, all
+correct.</p>
+<p>so i deleted the bridge. 124 lines gone and one less <code>SetWindowsHookEx</code> for
+anything to look at. i am not claiming this is safe in general, it is
+in-process rather than external and the calls are short. i have not seen it
+fault and i have not proven it cannot.</p>
+<h2>offsets</h2>
+<p>ProjectRED <code>5.5.4-0+UE5</code>, module relative. a different build needs a new dump.</p>
+<table>
+<thead>
+<tr>
+<th>symbol</th>
+<th>value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GObjects</code></td>
+<td><code>0x0B552530</code></td>
+</tr>
+<tr>
+<td><code>GWorld</code></td>
+<td><code>0x0B6CFDB8</code></td>
+</tr>
+<tr>
+<td><code>FName::AppendString</code></td>
+<td><code>0x015B98A0</code></td>
+</tr>
+<tr>
+<td><code>UObject::ProcessEvent</code></td>
+<td><code>0x017E4E00</code> (vtable <code>0x4F</code>)</td>
+</tr>
+<tr>
+<td><code>UObject::Flags</code> / <code>Index</code> / <code>Class</code> / <code>Name</code></td>
+<td><code>0x08</code> / <code>0x0C</code> / <code>0x10</code> / <code>0x18</code></td>
+</tr>
+<tr>
+<td><code>UStruct::Script.ArrayNum</code></td>
+<td><code>0x68</code></td>
+</tr>
+<tr>
+<td><code>UFunction::FunctionFlags</code></td>
+<td><code>0xB0</code></td>
+</tr>
+<tr>
+<td><code>EFunctionFlags::Native</code></td>
+<td><code>0x400</code></td>
+</tr>
+<tr>
+<td><code>UWorld::PersistentLevel</code> / <code>Levels</code></td>
+<td><code>0x30</code> / <code>0x178</code></td>
+</tr>
+<tr>
+<td><code>ULevel::Actors</code></td>
+<td><code>0xA0</code></td>
+</tr>
+<tr>
+<td><code>AActor::Owner</code> / <code>RootComponent</code></td>
+<td><code>0x158</code> / <code>0x1B8</code></td>
+</tr>
+<tr>
+<td><code>USceneComponent::AttachChildren</code></td>
+<td><code>0xC8</code></td>
+</tr>
+<tr>
+<td><code>ACHARACTER::Mesh</code> / <code>Capsule</code> / <code>BasedMovement</code></td>
+<td><code>0x328</code> / <code>0x338</code> / <code>0x340</code></td>
+</tr>
+<tr>
+<td><code>USkinnedMeshComponent::SkeletalMesh</code></td>
+<td><code>0x520</code></td>
+</tr>
+<tr>
+<td><code>USkeletalMesh::Skeleton</code> / <code>Materials</code></td>
+<td><code>0xF0</code> / <code>0x198</code></td>
+</tr>
+<tr>
+<td><code>ANnCharacter::CombatState</code></td>
+<td><code>0xEA9</code></td>
+</tr>
+<tr>
+<td><code>UNnModularPartsComponent::PartsType</code></td>
+<td><code>0xF69</code></td>
+</tr>
+<tr>
+<td><code>APlayerController::AcknowledgedPawn</code></td>
+<td><code>0x350</code></td>
+</tr>
+<tr>
+<td><code>APlayerCameraManager::CameraCachePrivate</code></td>
+<td><code>0x1410</code> (POV at <code>+0x10</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2>end</h2>
+<p><img alt="twilight lake" src="/posts/vampirreverseengineering/05-boxes-lake.png" /></p>
+<p>about 2,500 lines total and almost every offset in that table came out of a
+header a tool generated for me, not out of a disassembler. that is what unreal
+gives you and it is a lot.</p>
+<p>the two things that actually cost time were not offsets. one was a dispatch
+flag four instructions into a function i never thought to read, which made
+every call return zero and report success. the other was <code>BasedMovement</code>
+pointing at the terrain, which no amount of reading headers would have told me
+because the field looks completely normal.</p>
+<p>two things i never worked out. <code>UNnModularPartsComponent::SocketName</code> at
+<code>0xF98</code> suggests parts can attach to arbitrary sockets instead of only leader
+posing off the body, and i never tested writing it. and
+<code>ANnCharacter::SkinType</code> at <code>0xEA1</code> is a one byte enum sitting right next to
+<code>ObjType</code> at <code>0xEA0</code> that i could not identify. if it picks a material variant
+it is a much cheaper lever than everything above.</p>
+<p><em>the lesson i keep relearning: when a function returns nothing and does not
+crash, stop checking your own code and go read the function. the sdk had the
+answer in two lines and the binary had it in one instruction, and i spent a
+week on neither.</em></p>
+            </div>
+            </article></main>
+</div>
+<footer class="footer">
+    <span class="footer_item"> </span>
+    &nbsp;
+
+    <div class="footer_social-icons">
+<a href="https://github.com/3r4y" target="_blank" rel="noopener noreferrer me"
+    title="Github">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+    stroke-linecap="round" stroke-linejoin="round">
+    <path
+        d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22">
+    </path>
+</svg>
+</a>
+<a href="https://twitter.com/veteranvoiddev" target="_blank" rel="noopener noreferrer me"
+    title="Twitter">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+    stroke-linecap="round" stroke-linejoin="round">
+    <path
+        d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z">
+    </path>
+</svg>
+</a>
+<a href="/index.xml" target="_blank" rel="noopener noreferrer me"
+    title="Rss">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+    stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 11a9 9 0 0 1 9 9" />
+    <path d="M4 4a16 16 0 0 1 16 16" />
+    <circle cx="5" cy="19" r="1" />
+</svg>
+</a>
+</div>
+    <small class="footer_copyright">
+        © 2026 Eray.
+        Powered by <a href="https://github.com/hugo-sid/hugo-blog-awesome" target="_blank" rel="noopener">Hugo blog awesome</a>.
+    </small>
+</footer><a href="#" title="Go to top" id="totop">
+    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" stroke="currentColor" viewBox="0 96 960 960">
+    <path d="M283 704.739 234.261 656 480 410.261 725.739 656 677 704.739l-197-197-197 197Z"/>
+</svg>
+
+</a>
+
+
+    
+
+
+
+
+    
+    
+        
+    
+
+    
+    
+        
+    
+
+
+
+    
+    <script src="https://3r4y.github.io/js/main.min.35f435a5d8eac613c52daa28d8af544a4512337d3e95236e4a4978417b8dcb2f.js" integrity="sha256-NfQ1pdjqxhPFLaoo2K9USkUSM30&#43;lSNuSkl4QXuNyy8="></script>
+
+    
+
+</body>
+</html>

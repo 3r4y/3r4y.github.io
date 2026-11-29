@@ -7,7 +7,7 @@
     <generator>Hugo -- gohugo.io</generator>
     <language>en-us</language>
     <lastBuildDate>Fri, 16 Oct 2026 09:00:00 +0300</lastBuildDate><atom:link href="https://3r4y.github.io/index.xml" rel="self" type="application/rss+xml" />
-    <item>
+    <item><title>Reverse Engineering &#34;VAMPIR MMORPG&#34;</title><link>https://3r4y.github.io/posts/vampirreverseengineering/</link><pubDate>Sat, 29 Nov 2026 12:00:00 +0300</pubDate><guid>https://3r4y.github.io/posts/vampirreverseengineering/</guid><description>Unreal Engine 5.5 internals of VAMPIR (ProjectRED): dumping GObjects, drawing an esp with real bone transforms, and swapping costume and mount meshes.</description></item><item>
       <title>Our Anti-Cheat Found a Virus Instead</title>
       <link>https://3r4y.github.io/posts/anticheatfoundavirus/</link>
       <pubDate>Fri, 16 Oct 2026 09:00:00 +0300</pubDate>
