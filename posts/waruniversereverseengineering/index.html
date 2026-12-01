@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en-us"><head><meta charset="utf-8">
+<meta http-equiv="content-type" content="text/html">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title itemprop="name">Reverse Engineering &#34;War Universe&#34; | veteranvoid - blog</title>
+<meta property="og:title" content="Reverse Engineering &#34;War Universe&#34; | veteranvoid - blog" />
+<meta name="twitter:title" content="Reverse Engineering &#34;War Universe&#34; | veteranvoid - blog" />
+<meta itemprop="name" content="Reverse Engineering &#34;War Universe&#34; | veteranvoid - blog" />
+<meta name="application-name" content="Reverse Engineering &#34;War Universe&#34; | veteranvoid - blog" />
+<meta property="og:site_name" content="veteranvoid - blog" />
+
+<meta name="description" content="A friend got me to install War Universe in 2025 to make a bot. What stayed with me was the Java bytecode, a case-sensitive class name and a console full of ships.">
+<meta itemprop="description" content="A friend got me to install War Universe in 2025 to make a bot. What stayed with me was the Java bytecode, a case-sensitive class name and a console full of ships." />
+<meta property="og:description" content="A friend got me to install War Universe in 2025 to make a bot. What stayed with me was the Java bytecode, a case-sensitive class name and a console full of ships." />
+<meta name="twitter:description" content="A friend got me to install War Universe in 2025 to make a bot. What stayed with me was the Java bytecode, a case-sensitive class name and a console full of ships." />
+
+<meta property="og:locale" content="en-us" />
+<meta name="language" content="en-us" />
+
+  <link rel="alternate" hreflang="en-us" href="https://3r4y.github.io/posts/waruniversereverseengineering/" title="English" />
+
+
+<meta itemprop="image" content="https://3r4y.github.io/posts/waruniversereverseengineering/media/wide/bot-v1-target-wide.png" />
+<meta property="og:image" content="https://3r4y.github.io/posts/waruniversereverseengineering/media/wide/bot-v1-target-wide.png" />
+<meta name="twitter:image" content="https://3r4y.github.io/posts/waruniversereverseengineering/media/wide/bot-v1-target-wide.png" />
+<meta name="twitter:image:src" content="https://3r4y.github.io/posts/waruniversereverseengineering/media/wide/bot-v1-target-wide.png" />
+
+
+    
+    
+    
+
+    <meta property="og:type" content="article" />
+    <meta property="og:article:published_time" content="2026-12-01T00:00:00+03:00" />
+    <meta property="article:published_time" content="2026-12-01T00:00:00+03:00" />
+    <meta property="og:url" content="https://3r4y.github.io/posts/waruniversereverseengineering/" />
+
+    
+    <meta property="og:article:author" content="Eray" />
+    <meta property="article:author" content="Eray" />
+    <meta name="author" content="Eray" />
+    
+    
+
+    
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Reverse Engineering \"War Universe\"",
+  "author": {
+    "@type": "Person",
+    "name": "Eray"
+  },
+  "datePublished": "2026-12-01T00:00:00+03:00",
+  "description": "A friend got me to install War Universe in 2025 to make a bot. What stayed with me was the Java bytecode, a case-sensitive class name and a console full of ships.",
+  "wordCount": 2239,
+  "mainEntityOfPage": "https://3r4y.github.io/posts/waruniversereverseengineering/",
+  "dateModified": "2026-12-01T00:00:00+03:00",
+  "image": {
+    "@type": "ImageObject",
+    "url": "https://3r4y.github.io/posts/waruniversereverseengineering/media/wide/bot-v1-target-wide.png"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "veteranvoid - blog"
+  }
+}
+    </script>
+
+
+<meta name="generator" content="Hugo 0.168.0">
+
+    
+    <meta property="og:url" content="https://3r4y.github.io/posts/waruniversereverseengineering/">
+	<meta property="og:site_name" content="veteranvoid - blog">
+	<meta property="og:title" content="Reverse Engineering &#34;War Universe&#34;">
+	<meta property="og:description" content="A friend got me to install War Universe in 2025 to make a bot. What stayed with me was the Java bytecode, a case-sensitive class name and a console full of ships.">
+	<meta property="og:locale" content="en_us">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="posts">
+		<meta property="article:published_time" content="2026-12-01T00:00:00+03:00">
+		<meta property="article:modified_time" content="2026-12-01T00:00:00+03:00">
+		<meta property="article:tag" content="Reverse-Engineering">
+		<meta property="article:tag" content="Mmorpg">
+
+
+		<meta property="og:image" content="https://3r4y.github.io/posts/waruniversereverseengineering/media/wide/bot-v1-target-wide.png">
+
+
+    
+    
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:image" content="https://3r4y.github.io/posts/waruniversereverseengineering/media/wide/bot-v1-target-wide.png">
+	<meta name="twitter:title" content="Reverse Engineering &#34;War Universe&#34;">
+	<meta name="twitter:description" content="A friend got me to install War Universe in 2025 to make a bot. What stayed with me was the Java bytecode, a case-sensitive class name and a console full of ships.">
+
+
+    
+
+    <link rel="canonical" href="https://3r4y.github.io/posts/waruniversereverseengineering/">
+    <link href="/style.min.2d921c18cf1ec555ffc03d59a8adc211c402c68c930c27d6a0c306ab175a8d09.css" rel="stylesheet">
+    <link href="/code-highlight.min.706d31975fec544a864cb7f0d847a73ea55ca1df91bf495fd12a177138d807cf.css" rel="stylesheet">
+
+    
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16x16.png">
+    <link rel="mask-icon" href="/icons/safari-pinned-tab.svg">
+    <link rel="shortcut icon" href="/favicon.ico">
+
+
+
+
+<link rel="manifest" href="https://3r4y.github.io/site.webmanifest">
+
+<meta name="msapplication-config" content="/browserconfig.xml">
+<meta name="msapplication-TileColor" content="#2d89ef">
+<meta name="theme-color" content="#434648">
+    <meta name="color-scheme" content="light dark">
+
+    
+    <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg">
+
+    
+    
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-E6J27NYTV3"></script>
+      <script>
+        var doNotTrack = false;
+        if ( true ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-E6J27NYTV3');
+        }
+      </script>
+    
+</head>
+<body data-theme = "dark" class="notransition">
+
+<script src="/js/theme.min.8961c317c5b88b953fe27525839672c9343f1058ab044696ca225656c8ba2ab0.js" integrity="sha256-iWHDF8W4i5U/4nUlg5ZyyTQ/EFirBEaWyiJWVsi6KrA="></script>
+
+<div class="navbar" role="navigation">
+    <nav class="menu" aria-label="Main Navigation">
+        <a href="https://3r4y.github.io/" class="logo">
+            <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" 
+viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" 
+stroke-linejoin="round" class="feather feather-home">
+<title>Home</title>
+<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+<polyline points="9 22 9 12 15 12 15 22"></polyline>
+</svg>
+        </a>
+        <input type="checkbox" id="menu-trigger" class="menu-trigger" />
+        <label for="menu-trigger">
+            <span class="menu-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" stroke="currentColor" fill="none" viewBox="0 0 14 14"><title>Menu</title><path stroke-linecap="round" stroke-linejoin="round" d="M10.595 7L3.40726 7"></path><path stroke-linecap="round" stroke-linejoin="round" d="M10.5096 3.51488L3.49301 3.51488"></path><path stroke-linecap="round" stroke-linejoin="round" d="M10.5096 10.4851H3.49301"></path><path stroke-linecap="round" stroke-linejoin="round" d="M0.5 12.5V1.5C0.5 0.947715 0.947715 0.5 1.5 0.5H12.5C13.0523 0.5 13.5 0.947715 13.5 1.5V12.5C13.5 13.0523 13.0523 13.5 12.5 13.5H1.5C0.947715 13.5 0.5 13.0523 0.5 12.5Z"></path></svg>
+            </span>
+        </label>
+
+        <div class="trigger">
+            <ul class="trigger-container">
+                
+                
+                <li>
+                    <a class="menu-link " href="/">
+                        Home
+                    </a>
+                    
+                </li>
+                
+                <li>
+                    <a class="menu-link active" href="/posts/">
+                        Posts
+                    </a>
+                    
+                </li>
+                
+                <li>
+                    <a class="menu-link " href="/pages/about/">
+                        About
+                    </a>
+                    
+                </li>
+                
+                <li class="menu-separator">
+                    <span>|</span>
+                </li>
+                
+                
+            </ul>
+            <a id="mode" href="#">
+                <svg xmlns="http://www.w3.org/2000/svg" class="mode-sunny" width="21" height="21" viewBox="0 0 14 14" stroke-width="1">
+<title>LIGHT</title><g><circle cx="7" cy="7" r="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"></circle><line x1="7" y1="0.5" x2="7" y2="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="2.4" y1="2.4" x2="3.82" y2="3.82" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="0.5" y1="7" x2="2.5" y2="7" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="2.4" y1="11.6" x2="3.82" y2="10.18" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="7" y1="13.5" x2="7" y2="11.5" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="11.6" y1="11.6" x2="10.18" y2="10.18" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="13.5" y1="7" x2="11.5" y2="7" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="11.6" y1="2.4" x2="10.18" y2="3.82" fill="none" stroke-linecap="round" stroke-linejoin="round"></line></g></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" class="mode-moon" width="21" height="21" viewBox="0 0 14 14" stroke-width="1">
+<title>DARK</title><g><circle cx="7" cy="7" r="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"></circle><line x1="7" y1="0.5" x2="7" y2="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="2.4" y1="2.4" x2="3.82" y2="3.82" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="0.5" y1="7" x2="2.5" y2="7" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="2.4" y1="11.6" x2="3.82" y2="10.18" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="7" y1="13.5" x2="7" y2="11.5" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="11.6" y1="11.6" x2="10.18" y2="10.18" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="13.5" y1="7" x2="11.5" y2="7" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="11.6" y1="2.4" x2="10.18" y2="3.82" fill="none" stroke-linecap="round" stroke-linejoin="round"></line></g></svg>
+            </a>
+        </div>
+    </nav>
+</div>
+
+<div class="wrapper post">
+    <main class="page-content" aria-label="Content">
+        <article>
+            <header class="header">
+                <h1 class="header-title">Reverse Engineering &#34;War Universe&#34;</h1>
+                
+                
+                
+                <div class="post-meta">
+                    <time datetime="2026-12-01T00:00:00+03:00" itemprop="datePublished"> 1 Dec 2026 </time>
+                </div>
+                
+            </header>
+            
+            <div class="page-content">
+<p>i only knew darkorbit because i clicked on one of those ads and played for a bit. i wasn't curious about how it worked. in 2025 a friend got me to install <a href="https://waruniverse.space/">war universe</a> for one reason: he wanted a bot. i'd never played it. it looked like a darkorbit clone to me, and that's about as far as my review goes. i know what my bot saw, not how to play the game.</p>
+<p>the part that got me interested was the windows client. it was java. i wanted to get better at reversing java, and here was a project where i could look at a class, make a guess, and check that guess against a ship on the screen. a year later i still have the executable, my c++ code and the recordings. i don't have my notebook.</p>
+<h2>the zip file with an exe extension</h2>
+<p><code>WarUniverse.1.233.0.exe</code> opens as a zip. there's a windows executable at the front and java classes inside. the manifest still has the name of the entry point:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code>Main-Class: com.spaiowenta.wu.lwjgl3.Lwjgl3Launcher
+</code></pre></div>
+<p>i used <a href="https://github.com/skylot/jadx/releases/tag/v1.5.3">JADX</a> for the java side. i don't have a saved 2025 session, so for this post i ran the version in my archive, 1.5.3, on just <code>Lwjgl3Launcher.class</code>. i didn't run the game. here's the window setup from the generated <code>Lwjgl3Launcher.java</code>:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="n">lwjgl3ApplicationConfiguration</span><span class="p">.</span><span class="na">setTitle</span><span class="p">(</span><span class="s">"WarUniverse"</span><span class="p">);</span>
+<span class="n">lwjgl3ApplicationConfiguration</span><span class="p">.</span><span class="na">setWindowedMode</span><span class="p">(</span><span class="mi">1280</span><span class="p">,</span><span class="w"> </span><span class="mi">720</span><span class="p">);</span>
+<span class="n">lwjgl3ApplicationConfiguration</span><span class="p">.</span><span class="na">setWindowSizeLimits</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span><span class="w"> </span><span class="mi">200</span><span class="p">,</span><span class="w"> </span><span class="mi">9999</span><span class="p">,</span><span class="w"> </span><span class="mi">9999</span><span class="p">);</span>
+</code></pre></div>
+<p><code>WarUniverse</code>, no space. that's the title in the recordings. the launcher sets up a 1280 by 720 libGDX window. i wouldn't read much into the long variable name: that's what JADX printed, not proof of what the developer typed. a few lines later:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="n">lwjgl3ApplicationConfiguration</span><span class="p">.</span><span class="na">useVsync</span><span class="p">(</span><span class="kc">true</span><span class="p">);</span>
+<span class="n">lwjgl3ApplicationConfiguration</span><span class="p">.</span><span class="na">setIdleFPS</span><span class="p">(</span><span class="mi">60</span><span class="p">);</span>
+</code></pre></div>
+<p><code>setIdleFPS(60)</code> sets the <strong>idle</strong> rate. it doesn't give me a frame-rate cap for a fight.</p>
+<p>JADX got the window dimensions right. i checked them in method <code>b</code> of the launcher: its <code>Code</code> array starts at <code>0x0a9c</code> in the uncompressed class file. the left column is the bytecode index in decimal.</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code>14  2a        aload_0
+15  11 05 00  sipush 1280
+18  11 02 d0  sipush 720
+21  b6 00 2e  invokevirtual #46
+</code></pre></div>
+<p><code>#46</code> resolves to <code>com/badlogic/gdx/backends/lwjgl3/Lwjgl3ApplicationConfiguration.setWindowedMode:(II)V</code>: two ints in, nothing back. the <code>b6</code> is at file offset <code>0x0ab1</code> (<code>0x0a9c + 21</code>). <code>0x2e</code> is an <a href="https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-6.html#jvms-6.5.invokevirtual">index into the constant pool</a>, not an address. i can check both arguments without taking the decompiler's word for the variable name.</p>
+<h2>the class windows lost</h2>
+<p>while going back over it for this post i counted <strong>5,994</strong> <code>.class</code> files in the exe. my extracted folder only had <strong>4,293</strong>. here's a bit of the archive:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code>aQ.class    Aq.class    AQ.class    aq.class
+</code></pre></div>
+<p>four names to java, one name to this windows folder. the file on disk said <code>aQ.class</code>. inside the bytecode, the class called itself <code>aq</code>. i compared the bytes with the archive: identical to <code>aq.class</code>, different from <code>aQ.class</code>. the same collisions account for all 1,701 missing entries. the game had its classes. my copy didn't.</p>
+<h2>one name, two JNI calls</h2>
+<p>the console prints a pilot name. on screen it's just a line of text; in my c++ project it crossed an ownership boundary. <code>ReadStringField</code> in <code>src/jni/jni_manager.cpp:90-95</code> copies the characters into a <code>std::string</code> before releasing them. this is that excerpt with the cast and local names cleaned up:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-cpp" data-lang="cpp"><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">jstring</span><span class="o">&gt;</span><span class="p">(</span><span class="n">str_obj</span><span class="p">);</span>
+<span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">bytes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">env</span><span class="o">-&gt;</span><span class="n">GetStringUTFChars</span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">);</span>
+<span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bytes</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">nullptr</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">""</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">bytes</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">bytes</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">env</span><span class="o">-&gt;</span><span class="n">ReleaseStringUTFChars</span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">bytes</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>i checked it against <code>UniversalHookX Release x64.dll</code>, the 334,848-byte build in my archive (SHA-256 starts <code>49c2405b4a537001</code>). all native listings below use <strong>RVAs in that DLL</strong>. no process dump or runtime address is implied. here are the actual bytes around the first call:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code>3a126  48 8b 0f              mov  rcx, [rdi]
+3a129  4c 8b 89 48 05 00 00  mov  r9, [rcx+0x548]
+3a130  45 33 c0              xor  r8d, r8d
+3a133  48 8b d6              mov  rdx, rsi
+3a136  48 8b cf              mov  rcx, rdi
+3a139  41 ff d1              call r9
+3a13c  4c 8b f0              mov  r14, rax
+</code></pre></div>
+<p><code>call r9</code> doesn't name a function. the load at <code>0x3a129</code> does the useful work: <code>[rdi]</code> supplies the interface table, and <code>0x548 / 8 = 169</code>. slot 169 in <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/jni/functions.html#getstringutfchars">Oracle's JNI table</a> is <code>GetStringUTFChars</code>. just before the call, the <a href="https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention?view=msvc-170">Win64 arguments</a> are <code>rcx = env</code>, <code>rdx = the Java string</code>, <code>r8 = nullptr</code>. that last zero means i didn't request the <code>isCopy</code> flag. it says nothing about whether the VM made a copy.</p>
+<p>the return value goes into <code>r14</code>. later there's a null check, and on the non-null path that same pointer comes back as argument three:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code>3a17c  48 8b 07              mov  rax, [rdi]
+3a17f  4c 8b 88 50 05 00 00  mov  r9, [rax+0x550]
+3a186  4d 8b c6              mov  r8, r14
+3a189  48 8b d6              mov  rdx, rsi
+3a18c  48 8b cf              mov  rcx, rdi
+3a18f  41 ff d1              call r9
+</code></pre></div>
+<p><code>0x550 / 8 = 170</code>: <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/jni/functions.html#releasestringutfchars"><code>ReleaseStringUTFChars</code></a>. same string in <code>rsi</code>, same bytes in <code>r14</code>, adjacent JNI slots. that's why i'd put those names on the two calls. the bytes are <strong>modified UTF-8</strong>; the ASCII names in my screenshots don't tell me that every possible pilot name rendered correctly.</p>
+<p>one address worth checking in a hex viewer: the <code>mov r9</code> at RVA <code>0x3a129</code> is at file offset <code>0x39529</code>. the PE section header puts <code>.text</code> at RVA <code>0x1000</code>, raw offset <code>0x400</code>, so <code>0x400 + (0x3a129 - 0x1000) = 0x39529</code>. the preferred VA is <code>0x18003a129</code>. <code>0x548</code> is none of those: it's a displacement <strong>inside the JNI table</strong>. the DLL doesn't tell me which runtime address the JVM put in the slot.</p>
+<p><img alt="The client running behind a console showing shield, drone, name, colour and health-bar updates." src="console.png" /></p>
+<p>in the console a ship gets an id and a name. the shield says <code>SOLAR</code>, the colour says <code>BLUE</code>, and the drone array is null again. the next ship still gets a name. i couldn't find those exact log strings in the dll i kept, so i don't know which build took this shot. in the early recordings you can see why i kept the console beside the game: one side prints a line, the other shows what was on screen at the time.</p>
+<figure>
+  <video data-focus-loop controls muted loop playsinline tabindex="0" preload="none" width="1280" height="720" style="max-width:100%;height:auto" poster="media/wide/console-and-combat-wide.png" aria-label="Combat test with the original console next to the game"><source src="console-test.mp4" type="video/mp4"><a href="console-test.mp4">Open the console clip.</a></video>
+  <figcaption>the short combat test. the attack messages on the left and the ship on the right are from the same recording.</figcaption>
+</figure>
+
+<p>the recording was my check on the other end of that code. <code>Drone array is null</code> and a perfectly good ship name can show up together. no point throwing away the ship because one field was missing.</p>
+<h2>seven ships</h2>
+<p><a href="https://github.com/bruhmoment21/UniversalHookX/tree/1e5496720c0493a9b79360fb82f8cca512eff956">UniversalHookX</a> gave me an ImGui demo window. it didn't know what a ship was. i added <code>jni_manager</code> on the c++ side to read the java client's ship data. the menu drew a card for each ship; the bot used the same list to pick a target. closing the menu hid the cards. it didn't stop the list updating.</p>
+<p><img alt="War Universe overlay showing seven ship cards, the local ship outlined in green and the start button idle." src="ships.png" /></p>
+<p>that's me in green, two other cards marked <code>PLAYER</code> and four marked <code>NPC</code>. the two <code>Hyper|Jenta</code> cards have the same name and different coordinates. the count wasn't a native array-length read. <code>jni_manager.cpp:239-245</code> looks up a class and two methods. i've left out the setup checks and used a C++ cast:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-cpp" data-lang="cpp"><span class="n">cls_ArrayList</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">jclass</span><span class="o">&gt;</span><span class="p">(</span>
+<span class="w">    </span><span class="n">env</span><span class="o">-&gt;</span><span class="n">NewGlobalRef</span><span class="p">(</span><span class="n">env</span><span class="o">-&gt;</span><span class="n">FindClass</span><span class="p">(</span><span class="s">"java/util/ArrayList"</span><span class="p">)));</span>
+<span class="n">mid_ArrayList_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">env</span><span class="o">-&gt;</span><span class="n">GetMethodID</span><span class="p">(</span><span class="n">cls_ArrayList</span><span class="p">,</span><span class="w"> </span><span class="s">"size"</span><span class="p">,</span><span class="w"> </span><span class="s">"()I"</span><span class="p">);</span>
+<span class="n">mid_ArrayList_get</span><span class="w"> </span><span class="o">=</span>
+<span class="w">    </span><span class="n">env</span><span class="o">-&gt;</span><span class="n">GetMethodID</span><span class="p">(</span><span class="n">cls_ArrayList</span><span class="p">,</span><span class="w"> </span><span class="s">"get"</span><span class="p">,</span><span class="w"> </span><span class="s">"(I)Ljava/lang/Object;"</span><span class="p">);</span>
+</code></pre></div>
+<p>these calls resolve <code>size()</code> and <code>get()</code>; they don't invoke either. the <code>FindClass</code> string is still at RVA <code>0x4ae80</code>. at <code>0x3ad59</code> the DLL puts the address of <code>"(I)Ljava/lang/Object;"</code> in <code>r9</code>; <code>0x3ad67</code> puts <code>"get"</code> in <code>r8</code>. with the class handle in <code>rdx</code>, the lookup ends like this:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code>3ad6e  48 8b 03              mov  rax, [rbx]
+3ad71  48 8b cb              mov  rcx, rbx
+3ad74  4c 8b 90 08 01 00 00  mov  r10, [rax+0x108]
+3ad7b  41 ff d2              call r10
+</code></pre></div>
+<p><code>0x108 / 8 = 33</code>, the JNI slot for <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/jni/functions.html#getmethodid"><code>GetMethodID</code></a>. the descriptor is at RVA <code>0x4ae98</code>; the name is at <code>0x4aeb0</code>. those are addresses of strings. the <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/jni/types.html#field-and-method-ids">opaque method ID</a> is what the VM returns in <code>rax</code>, not either address. the source inspects at most the first 50 list entries, so <code>Ships in World: 7</code> is a count from that snapshot, not from the entire server.</p>
+<h3>where <code>Solar</code> came from</h3>
+<p>the console printed <code>SOLAR</code>. my <code>GetFactionName</code> used <code>Solar</code>, alongside <code>Unknown</code>, <code>Vega</code> and <code>Orion</code>. finding that word in the DLL wouldn't tell me what used it. what matches the source is a range check followed by a lookup:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code>3a594  48 63 4f 0c           movsxd rcx, dword ptr [rdi+0xc]
+3a598  8d 41 ff              lea    eax, [rcx-1]
+3a59b  83 f8 02              cmp    eax, 2
+3a59e  77 0b                 ja     0x3a5ab
+3a5a0  4c 8d 35 f1 09 01 00  lea    r14, [rip+0x109f1]
+3a5a7  4d 8b 34 ce           mov    r14, [r14+rcx*8]
+</code></pre></div>
+<p>the unsigned check accepts IDs 1 through 3. the subtraction is only for the check; the table load still uses the <strong>original</strong> ID in <code>rcx</code>. the next instruction's RVA, <code>0x3a5a7</code>, plus <code>0x109f1</code> lands at <code>0x4af98</code>. entry 2 holds the preferred pointer <code>0x18004adc0</code>; at raw file offset <code>0x4a1c0</code> the bytes are <code>53 6f 6c 61 72 00</code>. <code>Solar</code>.</p>
+<p>the fallback is the better detail. <code>r14</code> already holds <code>Unknown</code> from RVA <code>0x3a2cb</code>. an out-of-range ID jumps past both table instructions. the source says <code>factions[0]</code>; this build doesn't read slot zero on that path. and <code>+0xc</code> in the first line belongs to the native record being read here. it isn't evidence for an offset in a Java object.</p>
+<h2>what the bot remembers</h2>
+<p><code>START BOT</code> only flips a flag. in <code>Menu::Render</code> the order is: refresh the snapshot, run the decision if the bot is on and the local player is valid, then check whether there's a menu to draw. closing the menu wasn't a pause button. and <code>JNI::Update()</code> skips the refresh if it's been less than 100 ms since the last one. ten rendered frames aren't necessarily ten different ship lists.</p>
+<p>the source kept two bits of state apart: the ID it last chose and the time the local call last succeeded. <code>STOP BOT</code> cleared the ID, not the timestamp. a failed call didn't confirm a hit, and the code didn't record it as a success. in lock mode, an ID disappearing from the snapshot was enough to reconsider it. that's weaker evidence than actually seeing the ship marked dead.</p>
+<p>back in the screenshot, <code>Ships in World: 7</code> and <code>START BOT</code> aren't contradictory. the snapshot is there, but the decision branch is off. watch the button turn into <code>STOP BOT</code> in the v1.0 recording.</p>
+<figure>
+  <video data-focus-loop controls muted loop playsinline tabindex="0" preload="none" width="1280" height="720" style="max-width:100%;height:auto" poster="media/wide/ships-and-status-wide.png" aria-label="Ship cards and the running state in bot v1.0"><source src="ship-cards.mp4" type="video/mp4"><a href="ship-cards.mp4">Open the v1.0 clip.</a></video>
+  <figcaption>same menu, different state. i didn't have to guess which one i'd recorded.</figcaption>
+</figure>
+
+<h2>the fight i thought i'd lost</h2>
+<p>the attack page has two different readouts. <code>Target ID</code> is the bot's remembered choice. <code>CURRENT GAME TARGET</code> is what the client last reported. when a sample was missing, the code in <code>jni_manager.cpp:351-353</code> cleared the latter only if more than 3,000 ms had elapsed. i wanted to know whether the release build kept the strict <code>&gt;</code> or treated exactly three seconds as expired:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code>3b132  3d b8 0b 00 00  cmp eax, 0xbb8
+3b137  76 07           jbe 0x3b140
+</code></pre></div>
+<p>the subtraction feeding <code>eax</code> is at <code>0x3b12c</code>. <code>0xbb8</code> is 3000; the unsigned <code>jbe</code> skips the store at <code>0x3b139</code>, including at equality. the first missing sample <em>after</em> 3000 ms clears the flag. it was a display grace period, not another three seconds of firing. this is why i kept the panel next to the fight in the clip:</p>
+<figure>
+  <video data-focus-loop controls muted loop playsinline tabindex="0" preload="none" width="1280" height="720" style="max-width:100%;height:auto" poster="media/wide/attack-panel-wide.png" aria-label="Attack settings visible during a v1.3 fight"><source src="attack-panel.mp4" type="video/mp4"><a href="attack-panel.mp4">Open the attack-panel clip.</a></video>
+  <figcaption>the attack panel stays open on the right. the range is a setting; the damage numbers are in the game.</figcaption>
+</figure>
+
+<h2>one wreck, not one per frame</h2>
+<p>the Dead tab had a similar trap. in <code>jni_manager.cpp:392-403</code> the timestamp is set only when a dead ship's ID isn't already in the history. seeing the same wreck three times leaves one row with the time of the first sighting. when the 51st distinct ID arrives, the oldest row and its ID are both removed, so that ID can be logged again later. <code>Total Dead Ships</code> was the length of that list, not a kill counter. this clip shows one uninterrupted fight; it doesn't say who killed everything in the log.</p>
+<figure>
+  <video data-focus-loop controls muted loop playsinline tabindex="0" preload="none" width="1280" height="720" style="max-width:100%;height:auto" poster="media/wide/combat-hit-wide.png" aria-label="Uninterrupted v1.3 combat with the menu closed"><source src="combat.mp4" type="video/mp4"><a href="combat.mp4">Open the uninterrupted fight.</a></video>
+  <figcaption>fourteen seconds from one fight. no cuts inside this clip.</figcaption>
+</figure>
+
+<p>the clips tell me what i wanted to know about the bot. the file i remember is still <code>aQ.class</code>. if i'd trusted what explorer called it, i'd have spent the afternoon reading the wrong class.</p>
+<h2>the recap</h2>
+<p>here's the short cut, from the first console tests to v1.3.</p>
+<figure>
+  <video data-focus-loop controls muted loop playsinline tabindex="0" preload="none" width="1280" height="720" style="max-width:100%;height:auto" poster="media/wide/bot-v1-target-wide.png" aria-label="War Universe bot development recap"><source src="recap.mp4" type="video/mp4"><a href="recap.mp4">Open the recap.</a></video>
+  <figcaption>the whole thing in 71 seconds.</figcaption>
+</figure>
+
+<h3>reading notes</h3>
+<p><a href="https://hex-rays.com/blog/igors-tip-of-the-week-113-image-relative-offsets-rva">Igor Skochinsky's note on image-relative offsets</a> is the distinction behind the hex-viewer check above. <a href="https://blog.trailofbits.com/2017/02/13/devirtualizing-c-with-binary-ninja/">Josh Watson's indirect-call walkthrough</a> follows the register back to the table instead of guessing from the <code>call</code>. one difference here: the slot layout is specified by JNI, not a C++ class hierarchy i had to reconstruct.</p>
+<script defer src="clip-focus.js"></script>
+            </div>
+            </article></main>
+</div>
+<footer class="footer">
+    <span class="footer_item"> </span>
+    &nbsp;
+
+    <div class="footer_social-icons">
+<a href="https://github.com/3r4y" target="_blank" rel="noopener noreferrer me"
+    title="Github">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+    stroke-linecap="round" stroke-linejoin="round">
+    <path
+        d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22">
+    </path>
+</svg>
+</a>
+<a href="https://twitter.com/veteranvoiddev" target="_blank" rel="noopener noreferrer me"
+    title="Twitter">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+    stroke-linecap="round" stroke-linejoin="round">
+    <path
+        d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z">
+    </path>
+</svg>
+</a>
+<a href="/index.xml" target="_blank" rel="noopener noreferrer me"
+    title="Rss">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+    stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 11a9 9 0 0 1 9 9" />
+    <path d="M4 4a16 16 0 0 1 16 16" />
+    <circle cx="5" cy="19" r="1" />
+</svg>
+</a>
+</div>
+    <small class="footer_copyright">
+        © 2026 Eray.
+        Powered by <a href="https://github.com/hugo-sid/hugo-blog-awesome" target="_blank" rel="noopener">Hugo blog awesome</a>.
+    </small>
+</footer><a href="#" title="Go to top" id="totop">
+    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" stroke="currentColor" viewBox="0 96 960 960">
+    <path d="M283 704.739 234.261 656 480 410.261 725.739 656 677 704.739l-197-197-197 197Z"/>
+</svg>
+
+</a>
+
+
+    
+
+
+
+
+    
+    
+        
+    
+
+    
+    
+        
+    
+
+
+
+    
+    <script src="https://3r4y.github.io/js/main.min.35f435a5d8eac613c52daa28d8af544a4512337d3e95236e4a4978417b8dcb2f.js" integrity="sha256-NfQ1pdjqxhPFLaoo2K9USkUSM30&#43;lSNuSkl4QXuNyy8="></script>
+
+    
+
+</body>
+</html>

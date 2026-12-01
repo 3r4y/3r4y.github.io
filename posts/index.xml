@@ -6,7 +6,12 @@
     <description>Recent content in Posts on veteranvoid - blog</description>
     <generator>Hugo -- gohugo.io</generator>
     <language>en-us</language>
-    <lastBuildDate>Fri, 16 Oct 2026 09:00:00 +0300</lastBuildDate><atom:link href="https://3r4y.github.io/posts/index.xml" rel="self" type="application/rss+xml" />
+    <lastBuildDate>Tue, 01 Dec 2026 00:00:00 +0300</lastBuildDate><atom:link href="https://3r4y.github.io/posts/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Reverse Engineering &#34;War Universe&#34;</title><link>https://3r4y.github.io/posts/waruniversereverseengineering/</link>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 +0300</pubDate><guid>https://3r4y.github.io/posts/waruniversereverseengineering/</guid>
+      <description>A friend got me to install War Universe in 2025 to make a bot. What stayed with me was the Java bytecode, a case-sensitive class name and a console full of ships.</description>
+    </item>
     <item>
       <title>Our Anti-Cheat Found a Virus Instead</title>
       <link>https://3r4y.github.io/posts/anticheatfoundavirus/</link>
