@@ -56,7 +56,7 @@
   },
   "datePublished": "2026-12-01T00:00:00+03:00",
   "description": "A friend got me to install War Universe in 2025 to make a bot. What stayed with me was the Java bytecode, a case-sensitive class name and a console full of ships.",
-  "wordCount": 2239,
+  "wordCount": 1776,
   "mainEntityOfPage": "https://3r4y.github.io/posts/waruniversereverseengineering/",
   "dateModified": "2026-12-01T00:00:00+03:00",
   "image": {
@@ -220,36 +220,36 @@ stroke-linejoin="round" class="feather feather-home">
             </header>
             
             <div class="page-content">
-<p>i only knew darkorbit because i clicked on one of those ads and played for a bit. i wasn't curious about how it worked. in 2025 a friend got me to install <a href="https://waruniverse.space/">war universe</a> for one reason: he wanted a bot. i'd never played it. it looked like a darkorbit clone to me, and that's about as far as my review goes. i know what my bot saw, not how to play the game.</p>
-<p>the part that got me interested was the windows client. it was java. i wanted to get better at reversing java, and here was a project where i could look at a class, make a guess, and check that guess against a ship on the screen. a year later i still have the executable, my c++ code and the recordings. i don't have my notebook.</p>
-<h2>the zip file with an exe extension</h2>
-<p><code>WarUniverse.1.233.0.exe</code> opens as a zip. there's a windows executable at the front and java classes inside. the manifest still has the name of the entry point:</p>
+<p>I played DarkOrbit for a bit after clicking an ad. When a friend asked for a War Universe bot in 2025, the game looked like a clone to me. Its Windows client gave me a chance to get better at reversing Java.</p>
+<p>I kept the client, the C++ source and the recordings. The notebook is gone, so I used the 2025 archive for the source and binary examples below.</p>
+<h2>The ZIP file with an EXE extension</h2>
+<p><code>WarUniverse.1.233.0.exe</code> has a Windows executable at the front and a ZIP archive with Java classes at the end. The manifest names the entry point:</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code>Main-Class: com.spaiowenta.wu.lwjgl3.Lwjgl3Launcher
 </code></pre></div>
-<p>i used <a href="https://github.com/skylot/jadx/releases/tag/v1.5.3">JADX</a> for the java side. i don't have a saved 2025 session, so for this post i ran the version in my archive, 1.5.3, on just <code>Lwjgl3Launcher.class</code>. i didn't run the game. here's the window setup from the generated <code>Lwjgl3Launcher.java</code>:</p>
+<p>I reran the <a href="https://github.com/skylot/jadx/releases/tag/v1.5.3">JADX 1.5.3</a> copy from my archive on <code>Lwjgl3Launcher.class</code>. This is what it recovered from the launcher:</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="n">lwjgl3ApplicationConfiguration</span><span class="p">.</span><span class="na">setTitle</span><span class="p">(</span><span class="s">"WarUniverse"</span><span class="p">);</span>
 <span class="n">lwjgl3ApplicationConfiguration</span><span class="p">.</span><span class="na">setWindowedMode</span><span class="p">(</span><span class="mi">1280</span><span class="p">,</span><span class="w"> </span><span class="mi">720</span><span class="p">);</span>
 <span class="n">lwjgl3ApplicationConfiguration</span><span class="p">.</span><span class="na">setWindowSizeLimits</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span><span class="w"> </span><span class="mi">200</span><span class="p">,</span><span class="w"> </span><span class="mi">9999</span><span class="p">,</span><span class="w"> </span><span class="mi">9999</span><span class="p">);</span>
 </code></pre></div>
-<p><code>WarUniverse</code>, no space. that's the title in the recordings. the launcher sets up a 1280 by 720 libGDX window. i wouldn't read much into the long variable name: that's what JADX printed, not proof of what the developer typed. a few lines later:</p>
+<p>The title matches the recordings, down to the missing space. The long variable name is JADX's; the values are in the class file. A few lines later:</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java"><span class="n">lwjgl3ApplicationConfiguration</span><span class="p">.</span><span class="na">useVsync</span><span class="p">(</span><span class="kc">true</span><span class="p">);</span>
 <span class="n">lwjgl3ApplicationConfiguration</span><span class="p">.</span><span class="na">setIdleFPS</span><span class="p">(</span><span class="mi">60</span><span class="p">);</span>
 </code></pre></div>
-<p><code>setIdleFPS(60)</code> sets the <strong>idle</strong> rate. it doesn't give me a frame-rate cap for a fight.</p>
-<p>JADX got the window dimensions right. i checked them in method <code>b</code> of the launcher: its <code>Code</code> array starts at <code>0x0a9c</code> in the uncompressed class file. the left column is the bytecode index in decimal.</p>
+<p><code>setIdleFPS(60)</code> sets the idle rate. It doesn't cap the frame rate during a fight.</p>
+<p>The launcher's method <code>b</code> has its bytecode at file offset <code>0x0a9c</code> in the uncompressed class. The left column is the decimal bytecode index.</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code>14  2a        aload_0
 15  11 05 00  sipush 1280
 18  11 02 d0  sipush 720
 21  b6 00 2e  invokevirtual #46
 </code></pre></div>
-<p><code>#46</code> resolves to <code>com/badlogic/gdx/backends/lwjgl3/Lwjgl3ApplicationConfiguration.setWindowedMode:(II)V</code>: two ints in, nothing back. the <code>b6</code> is at file offset <code>0x0ab1</code> (<code>0x0a9c + 21</code>). <code>0x2e</code> is an <a href="https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-6.html#jvms-6.5.invokevirtual">index into the constant pool</a>, not an address. i can check both arguments without taking the decompiler's word for the variable name.</p>
-<h2>the class windows lost</h2>
-<p>while going back over it for this post i counted <strong>5,994</strong> <code>.class</code> files in the exe. my extracted folder only had <strong>4,293</strong>. here's a bit of the archive:</p>
+<p>The <code>b6</code> at bytecode index 21 is at file offset <code>0x0ab1</code>. Its operand <code>0x2e</code> is <a href="https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-6.html#jvms-6.5.invokevirtual">constant-pool index</a> 46, which resolves to <code>com/badlogic/gdx/backends/lwjgl3/Lwjgl3ApplicationConfiguration.setWindowedMode:(II)V</code>. Both dimensions are in the two <code>sipush</code> instructions.</p>
+<h2>The class Windows lost</h2>
+<p>The EXE contains 5,994 <code>.class</code> entries. My extracted folder had 4,293. Four entries from the archive make the difference easier to see:</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code>aQ.class    Aq.class    AQ.class    aq.class
 </code></pre></div>
-<p>four names to java, one name to this windows folder. the file on disk said <code>aQ.class</code>. inside the bytecode, the class called itself <code>aq</code>. i compared the bytes with the archive: identical to <code>aq.class</code>, different from <code>aQ.class</code>. the same collisions account for all 1,701 missing entries. the game had its classes. my copy didn't.</p>
-<h2>one name, two JNI calls</h2>
-<p>the console prints a pilot name. on screen it's just a line of text; in my c++ project it crossed an ownership boundary. <code>ReadStringField</code> in <code>src/jni/jni_manager.cpp:90-95</code> copies the characters into a <code>std::string</code> before releasing them. this is that excerpt with the cast and local names cleaned up:</p>
+<p>All four names fit in the ZIP; only one survived in my Windows folder. Explorer called the result <code>aQ.class</code>. Its internal name was <code>aq</code>, and its bytes matched <code>aq.class</code> in the ZIP. Case collisions account for all 1,701 missing entries.</p>
+<h2>One name, two JNI calls</h2>
+<p><code>ReadStringField</code> in <code>src/jni/jni_manager.cpp</code> is where the pilot's name becomes a C++ string. The code copies the bytes before releasing the JNI buffer. Here is the part that deals with those bytes:</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-cpp" data-lang="cpp"><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">jstring</span><span class="o">&gt;</span><span class="p">(</span><span class="n">str_obj</span><span class="p">);</span>
 <span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">bytes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">env</span><span class="o">-&gt;</span><span class="n">GetStringUTFChars</span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">);</span>
 <span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bytes</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">nullptr</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">""</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">bytes</span><span class="p">;</span>
@@ -257,7 +257,7 @@ stroke-linejoin="round" class="feather feather-home">
 <span class="w">  </span><span class="n">env</span><span class="o">-&gt;</span><span class="n">ReleaseStringUTFChars</span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">bytes</span><span class="p">);</span>
 <span class="p">}</span>
 </code></pre></div>
-<p>i checked it against <code>UniversalHookX Release x64.dll</code>, the 334,848-byte build in my archive (SHA-256 starts <code>49c2405b4a537001</code>). all native listings below use <strong>RVAs in that DLL</strong>. no process dump or runtime address is implied. here are the actual bytes around the first call:</p>
+<p>The 334,848-byte <code>UniversalHookX Release x64.dll</code> in my archive has SHA-256 prefix <code>49c2405b4a537001</code>. The left column in the native listings is an RVA in that DLL.</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code>3a126  48 8b 0f              mov  rcx, [rdi]
 3a129  4c 8b 89 48 05 00 00  mov  r9, [rcx+0x548]
 3a130  45 33 c0              xor  r8d, r8d
@@ -266,8 +266,8 @@ stroke-linejoin="round" class="feather feather-home">
 3a139  41 ff d1              call r9
 3a13c  4c 8b f0              mov  r14, rax
 </code></pre></div>
-<p><code>call r9</code> doesn't name a function. the load at <code>0x3a129</code> does the useful work: <code>[rdi]</code> supplies the interface table, and <code>0x548 / 8 = 169</code>. slot 169 in <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/jni/functions.html#getstringutfchars">Oracle's JNI table</a> is <code>GetStringUTFChars</code>. just before the call, the <a href="https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention?view=msvc-170">Win64 arguments</a> are <code>rcx = env</code>, <code>rdx = the Java string</code>, <code>r8 = nullptr</code>. that last zero means i didn't request the <code>isCopy</code> flag. it says nothing about whether the VM made a copy.</p>
-<p>the return value goes into <code>r14</code>. later there's a null check, and on the non-null path that same pointer comes back as argument three:</p>
+<p>The instruction at <code>0x3a126</code> reads the JNI interface table from <code>[rdi]</code>. The next load uses <code>0x548 / 8 = 169</code>, the slot for <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/jni/functions.html#getstringutfchars"><code>GetStringUTFChars</code></a>. Under the <a href="https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention?view=msvc-170">Win64 calling convention</a>, <code>rcx</code> holds <code>env</code>, <code>rdx</code> the Java string, and <code>r8</code> is null because I didn't request the <code>isCopy</code> flag.</p>
+<p>The returned pointer goes into <code>r14</code>. After the null check, that pointer becomes the third argument of the next JNI call:</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code>3a17c  48 8b 07              mov  rax, [rdi]
 3a17f  4c 8b 88 50 05 00 00  mov  r9, [rax+0x550]
 3a186  4d 8b c6              mov  r8, r14
@@ -275,35 +275,69 @@ stroke-linejoin="round" class="feather feather-home">
 3a18c  48 8b cf              mov  rcx, rdi
 3a18f  41 ff d1              call r9
 </code></pre></div>
-<p><code>0x550 / 8 = 170</code>: <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/jni/functions.html#releasestringutfchars"><code>ReleaseStringUTFChars</code></a>. same string in <code>rsi</code>, same bytes in <code>r14</code>, adjacent JNI slots. that's why i'd put those names on the two calls. the bytes are <strong>modified UTF-8</strong>; the ASCII names in my screenshots don't tell me that every possible pilot name rendered correctly.</p>
-<p>one address worth checking in a hex viewer: the <code>mov r9</code> at RVA <code>0x3a129</code> is at file offset <code>0x39529</code>. the PE section header puts <code>.text</code> at RVA <code>0x1000</code>, raw offset <code>0x400</code>, so <code>0x400 + (0x3a129 - 0x1000) = 0x39529</code>. the preferred VA is <code>0x18003a129</code>. <code>0x548</code> is none of those: it's a displacement <strong>inside the JNI table</strong>. the DLL doesn't tell me which runtime address the JVM put in the slot.</p>
+<p><code>0x550 / 8 = 170</code> is <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/jni/functions.html#releasestringutfchars"><code>ReleaseStringUTFChars</code></a>. The string in <code>rsi</code> and bytes in <code>r14</code> are the same ones from the first call. JNI calls this encoding modified UTF-8; the ASCII names in the capture don't say how the overlay handled other names.</p>
+<p>The load at RVA <code>0x3a129</code> is at file offset <code>0x39529</code>: <code>.text</code> starts at RVA <code>0x1000</code> and file offset <code>0x400</code>, so <code>0x400 + (0x3a129 - 0x1000) = 0x39529</code>. Its preferred virtual address is <code>0x18003a129</code>. <code>0x548</code> is a byte displacement inside the JNI table. The JVM fills in the function address at runtime.</p>
 <p><img alt="The client running behind a console showing shield, drone, name, colour and health-bar updates." src="console.png" /></p>
-<p>in the console a ship gets an id and a name. the shield says <code>SOLAR</code>, the colour says <code>BLUE</code>, and the drone array is null again. the next ship still gets a name. i couldn't find those exact log strings in the dll i kept, so i don't know which build took this shot. in the early recordings you can see why i kept the console beside the game: one side prints a line, the other shows what was on screen at the time.</p>
+<p>The console capture shows a null drone array and still prints pilot names. I couldn't find those exact log strings in the DLL above, so I don't use this frame to identify the build.</p>
 <figure>
   <video data-focus-loop controls muted loop playsinline tabindex="0" preload="none" width="1280" height="720" style="max-width:100%;height:auto" poster="media/wide/console-and-combat-wide.png" aria-label="Combat test with the original console next to the game"><source src="console-test.mp4" type="video/mp4"><a href="console-test.mp4">Open the console clip.</a></video>
-  <figcaption>the short combat test. the attack messages on the left and the ship on the right are from the same recording.</figcaption>
+  <figcaption>An early test with the console beside the client.</figcaption>
 </figure>
 
-<p>the recording was my check on the other end of that code. <code>Drone array is null</code> and a perfectly good ship name can show up together. no point throwing away the ship because one field was missing.</p>
-<h2>seven ships</h2>
-<p><a href="https://github.com/bruhmoment21/UniversalHookX/tree/1e5496720c0493a9b79360fb82f8cca512eff956">UniversalHookX</a> gave me an ImGui demo window. it didn't know what a ship was. i added <code>jni_manager</code> on the c++ side to read the java client's ship data. the menu drew a card for each ship; the bot used the same list to pick a target. closing the menu hid the cards. it didn't stop the list updating.</p>
+<h2 id="ship-data">Seven ship cards</h2>
+
+<p>I started with <a href="https://github.com/bruhmoment21/UniversalHookX/tree/1e5496720c0493a9b79360fb82f8cca512eff956">UniversalHookX</a> for the ImGui window. <code>ShipData</code> is the record I added for each card.</p>
 <p><img alt="War Universe overlay showing seven ship cards, the local ship outlined in green and the start button idle." src="ships.png" /></p>
-<p>that's me in green, two other cards marked <code>PLAYER</code> and four marked <code>NPC</code>. the two <code>Hyper|Jenta</code> cards have the same name and different coordinates. the count wasn't a native array-length read. <code>jni_manager.cpp:239-245</code> looks up a class and two methods. i've left out the setup checks and used a C++ cast:</p>
+<p>The green <code>YOU</code> card is mine. Two cards say <code>PLAYER</code>, four say <code>NPC</code>. The two <code>Hyper|Jenta</code> cards share a name and have different world coordinates. Here is the declaration from <code>src/jni/jni_manager.hpp</code>, with the comments left out:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-cpp" data-lang="cpp"><span class="k">struct</span><span class="w"> </span><span class="nc">ShipData</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">shipId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">playerId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">shipType</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">factionId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">paramE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">paramI</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">float</span><span class="w"> </span><span class="n">worldX</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0f</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">float</span><span class="w"> </span><span class="n">worldY</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0f</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">float</span><span class="w"> </span><span class="n">screenX</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0f</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">float</span><span class="w"> </span><span class="n">screenY</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0f</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">bool</span><span class="w"> </span><span class="n">isLocalPlayer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">bool</span><span class="w"> </span><span class="n">isDead</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">bool</span><span class="w"> </span><span class="n">isPlayer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">playerName</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Unknown"</span><span class="p">;</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">clanName</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">""</span><span class="p">;</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">factionName</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Unknown"</span><span class="p">;</span>
+<span class="w">  </span><span class="n">DWORD</span><span class="w"> </span><span class="n">deathTime</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div>
+<p><code>ReadShipData</code> fills a C++ value one member at a time. The cards print <code>worldX</code> and <code>worldY</code>. The debug tab calls the other pair <code>Screen</code>; that label alone doesn't tell me their units. Names and clans come from the wrapper fields <code>xF.F</code> and <code>xF.G</code>. If the nested object is missing, the default name stays <code>Unknown</code>. If the object exists but its name wrapper is missing, the string reader returns an empty name.</p>
+<p>The archived header still said <code>isPlayer</code> came from <code>paramE</code> and <code>paramI</code>. The code reads both, but the actual decision uses <code>factionId</code>: 1, 2 or 3 means player. The local flag takes precedence for the <code>YOU</code> label. <code>PLAYER</code> records the overlay's guess; there is no player boolean in the Java getter it used for this decision.</p>
+<p>The getter is <code>xD.u:()I</code>. In the exact-case <code>xD.class</code> from the EXE, its code starts at file offset <code>0x16f8</code>:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code> 0  2a        aload_0
+ 1  b4 00 3b  getfield      #59
+ 4  b4 00 4b  getfield      #75
+ 7  b6 00 6f  invokevirtual #111
+10  c0 00 14  checkcast     #20
+13  b6 00 7b  invokevirtual #123
+16  ac        ireturn
+</code></pre></div>
+<p><code>#59</code> refers to <code>xD.a:LxF;</code> and <code>#75</code> to <code>xF.b:Lay;</code>. The last call unboxes the value with <code>Integer.intValue()</code>. The class file gives me an integer; the names Vega, Solar and Orion come from the C++ side.</p>
+<h3>Counting the cards</h3>
+<p>The source resolves two methods on a Java <code>ArrayList</code>. This excerpt leaves out the setup checks:</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-cpp" data-lang="cpp"><span class="n">cls_ArrayList</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">jclass</span><span class="o">&gt;</span><span class="p">(</span>
 <span class="w">    </span><span class="n">env</span><span class="o">-&gt;</span><span class="n">NewGlobalRef</span><span class="p">(</span><span class="n">env</span><span class="o">-&gt;</span><span class="n">FindClass</span><span class="p">(</span><span class="s">"java/util/ArrayList"</span><span class="p">)));</span>
 <span class="n">mid_ArrayList_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">env</span><span class="o">-&gt;</span><span class="n">GetMethodID</span><span class="p">(</span><span class="n">cls_ArrayList</span><span class="p">,</span><span class="w"> </span><span class="s">"size"</span><span class="p">,</span><span class="w"> </span><span class="s">"()I"</span><span class="p">);</span>
 <span class="n">mid_ArrayList_get</span><span class="w"> </span><span class="o">=</span>
 <span class="w">    </span><span class="n">env</span><span class="o">-&gt;</span><span class="n">GetMethodID</span><span class="p">(</span><span class="n">cls_ArrayList</span><span class="p">,</span><span class="w"> </span><span class="s">"get"</span><span class="p">,</span><span class="w"> </span><span class="s">"(I)Ljava/lang/Object;"</span><span class="p">);</span>
 </code></pre></div>
-<p>these calls resolve <code>size()</code> and <code>get()</code>; they don't invoke either. the <code>FindClass</code> string is still at RVA <code>0x4ae80</code>. at <code>0x3ad59</code> the DLL puts the address of <code>"(I)Ljava/lang/Object;"</code> in <code>r9</code>; <code>0x3ad67</code> puts <code>"get"</code> in <code>r8</code>. with the class handle in <code>rdx</code>, the lookup ends like this:</p>
+<p>The lookups resolve <code>size()</code> and <code>get()</code> without calling them. At <code>0x3ad59</code> the DLL loads the descriptor <code>"(I)Ljava/lang/Object;"</code> into <code>r9</code>; at <code>0x3ad67</code> it loads <code>"get"</code> into <code>r8</code>. The class handle is already in <code>rdx</code>:</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code>3ad6e  48 8b 03              mov  rax, [rbx]
 3ad71  48 8b cb              mov  rcx, rbx
 3ad74  4c 8b 90 08 01 00 00  mov  r10, [rax+0x108]
 3ad7b  41 ff d2              call r10
 </code></pre></div>
-<p><code>0x108 / 8 = 33</code>, the JNI slot for <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/jni/functions.html#getmethodid"><code>GetMethodID</code></a>. the descriptor is at RVA <code>0x4ae98</code>; the name is at <code>0x4aeb0</code>. those are addresses of strings. the <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/jni/types.html#field-and-method-ids">opaque method ID</a> is what the VM returns in <code>rax</code>, not either address. the source inspects at most the first 50 list entries, so <code>Ships in World: 7</code> is a count from that snapshot, not from the entire server.</p>
-<h3>where <code>Solar</code> came from</h3>
-<p>the console printed <code>SOLAR</code>. my <code>GetFactionName</code> used <code>Solar</code>, alongside <code>Unknown</code>, <code>Vega</code> and <code>Orion</code>. finding that word in the DLL wouldn't tell me what used it. what matches the source is a range check followed by a lookup:</p>
+<p><code>0x108 / 8 = 33</code>, the JNI slot for <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/jni/functions.html#getmethodid"><code>GetMethodID</code></a>. The strings are at RVAs <code>0x4ae98</code> and <code>0x4aeb0</code>. The <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/jni/types.html#field-and-method-ids">opaque method ID</a> comes back from the VM in <code>rax</code>. <code>Ships in World: 7</code> counts the records collected by the overlay. It reads at most the first 50 entries from the client list.</p>
+<h3>Where <code>Solar</code> came from</h3>
+<p>Finding <code>Solar</code> in the DLL only tells me the string is there. This load matches the lookup in <code>GetFactionName</code>:</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code>3a594  48 63 4f 0c           movsxd rcx, dword ptr [rdi+0xc]
 3a598  8d 41 ff              lea    eax, [rcx-1]
 3a59b  83 f8 02              cmp    eax, 2
@@ -311,45 +345,41 @@ stroke-linejoin="round" class="feather feather-home">
 3a5a0  4c 8d 35 f1 09 01 00  lea    r14, [rip+0x109f1]
 3a5a7  4d 8b 34 ce           mov    r14, [r14+rcx*8]
 </code></pre></div>
-<p>the unsigned check accepts IDs 1 through 3. the subtraction is only for the check; the table load still uses the <strong>original</strong> ID in <code>rcx</code>. the next instruction's RVA, <code>0x3a5a7</code>, plus <code>0x109f1</code> lands at <code>0x4af98</code>. entry 2 holds the preferred pointer <code>0x18004adc0</code>; at raw file offset <code>0x4a1c0</code> the bytes are <code>53 6f 6c 61 72 00</code>. <code>Solar</code>.</p>
-<p>the fallback is the better detail. <code>r14</code> already holds <code>Unknown</code> from RVA <code>0x3a2cb</code>. an out-of-range ID jumps past both table instructions. the source says <code>factions[0]</code>; this build doesn't read slot zero on that path. and <code>+0xc</code> in the first line belongs to the native record being read here. it isn't evidence for an offset in a Java object.</p>
-<h2>what the bot remembers</h2>
-<p><code>START BOT</code> only flips a flag. in <code>Menu::Render</code> the order is: refresh the snapshot, run the decision if the bot is on and the local player is valid, then check whether there's a menu to draw. closing the menu wasn't a pause button. and <code>JNI::Update()</code> skips the refresh if it's been less than 100 ms since the last one. ten rendered frames aren't necessarily ten different ship lists.</p>
-<p>the source kept two bits of state apart: the ID it last chose and the time the local call last succeeded. <code>STOP BOT</code> cleared the ID, not the timestamp. a failed call didn't confirm a hit, and the code didn't record it as a success. in lock mode, an ID disappearing from the snapshot was enough to reconsider it. that's weaker evidence than actually seeing the ship marked dead.</p>
-<p>back in the screenshot, <code>Ships in World: 7</code> and <code>START BOT</code> aren't contradictory. the snapshot is there, but the decision branch is off. watch the button turn into <code>STOP BOT</code> in the v1.0 recording.</p>
+<p>The unsigned check accepts IDs 1 through 3. The table load still uses the original ID in <code>rcx</code>. <code>0x3a5a7 + 0x109f1</code> gives table RVA <code>0x4af98</code>. Entry 2 holds preferred pointer <code>0x18004adc0</code>; at file offset <code>0x4a1c0</code> the bytes are <code>53 6f 6c 61 72 00</code> (<code>Solar</code>).</p>
+<p><code>r14</code> already holds <code>Unknown</code> from the load at <code>0x3a2cb</code>. An out-of-range ID jumps past the lookup. The <code>+0xc</code> in the first instruction is the <code>factionId</code> member in my native <code>ShipData</code> record. The Java getter above doesn't use that offset.</p>
+<h3>The v1.0 recording</h3>
+<p>The Ships tab is populated before the green <code>START BOT</code> button is pressed. The overlay samples the ship list separately from drawing the menu. Hiding the menu hides the cards; it doesn't pause the snapshot.</p>
 <figure>
   <video data-focus-loop controls muted loop playsinline tabindex="0" preload="none" width="1280" height="720" style="max-width:100%;height:auto" poster="media/wide/ships-and-status-wide.png" aria-label="Ship cards and the running state in bot v1.0"><source src="ship-cards.mp4" type="video/mp4"><a href="ship-cards.mp4">Open the v1.0 clip.</a></video>
-  <figcaption>same menu, different state. i didn't have to guess which one i'd recorded.</figcaption>
+  <figcaption>The v1.0 Ships tab before and after starting the bot.</figcaption>
 </figure>
 
-<h2>the fight i thought i'd lost</h2>
-<p>the attack page has two different readouts. <code>Target ID</code> is the bot's remembered choice. <code>CURRENT GAME TARGET</code> is what the client last reported. when a sample was missing, the code in <code>jni_manager.cpp:351-353</code> cleared the latter only if more than 3,000 ms had elapsed. i wanted to know whether the release build kept the strict <code>&gt;</code> or treated exactly three seconds as expired:</p>
+<h2>The last target on screen</h2>
+<p>The Attack tab showed both the bot's stored ID and the client's last reported target. The latter stayed on screen after a missing sample. I checked what exactly three seconds meant in the DLL:</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code>3b132  3d b8 0b 00 00  cmp eax, 0xbb8
 3b137  76 07           jbe 0x3b140
 </code></pre></div>
-<p>the subtraction feeding <code>eax</code> is at <code>0x3b12c</code>. <code>0xbb8</code> is 3000; the unsigned <code>jbe</code> skips the store at <code>0x3b139</code>, including at equality. the first missing sample <em>after</em> 3000 ms clears the flag. it was a display grace period, not another three seconds of firing. this is why i kept the panel next to the fight in the clip:</p>
+<p>The subtraction at <code>0x3b12c</code> gives the elapsed milliseconds. <code>0xbb8</code> is 3,000; the unsigned <code>jbe</code> skips the clear at equality. The first missing sample after 3,000 ms clears the display flag.</p>
 <figure>
   <video data-focus-loop controls muted loop playsinline tabindex="0" preload="none" width="1280" height="720" style="max-width:100%;height:auto" poster="media/wide/attack-panel-wide.png" aria-label="Attack settings visible during a v1.3 fight"><source src="attack-panel.mp4" type="video/mp4"><a href="attack-panel.mp4">Open the attack-panel clip.</a></video>
-  <figcaption>the attack panel stays open on the right. the range is a setting; the damage numbers are in the game.</figcaption>
+  <figcaption>The v1.3 Attack tab stays open beside the fight.</figcaption>
 </figure>
 
-<h2>one wreck, not one per frame</h2>
-<p>the Dead tab had a similar trap. in <code>jni_manager.cpp:392-403</code> the timestamp is set only when a dead ship's ID isn't already in the history. seeing the same wreck three times leaves one row with the time of the first sighting. when the 51st distinct ID arrives, the oldest row and its ID are both removed, so that ID can be logged again later. <code>Total Dead Ships</code> was the length of that list, not a kill counter. this clip shows one uninterrupted fight; it doesn't say who killed everything in the log.</p>
+<h2>One wreck, not one per frame</h2>
+<p><code>JNI::Update</code> timestamps a dead ship when its ID first enters the history. Seeing the same wreck again doesn't add a row. On the 51st distinct ID, the oldest row and its ID are dropped, so it can appear in the history again. <code>Total Dead Ships</code> counts those rows. It doesn't say who killed the ships.</p>
 <figure>
   <video data-focus-loop controls muted loop playsinline tabindex="0" preload="none" width="1280" height="720" style="max-width:100%;height:auto" poster="media/wide/combat-hit-wide.png" aria-label="Uninterrupted v1.3 combat with the menu closed"><source src="combat.mp4" type="video/mp4"><a href="combat.mp4">Open the uninterrupted fight.</a></video>
-  <figcaption>fourteen seconds from one fight. no cuts inside this clip.</figcaption>
+  <figcaption>Fourteen seconds from one fight, with the menu closed.</figcaption>
 </figure>
 
-<p>the clips tell me what i wanted to know about the bot. the file i remember is still <code>aQ.class</code>. if i'd trusted what explorer called it, i'd have spent the afternoon reading the wrong class.</p>
-<h2>the recap</h2>
-<p>here's the short cut, from the first console tests to v1.3.</p>
+<h2>The recap</h2>
 <figure>
   <video data-focus-loop controls muted loop playsinline tabindex="0" preload="none" width="1280" height="720" style="max-width:100%;height:auto" poster="media/wide/bot-v1-target-wide.png" aria-label="War Universe bot development recap"><source src="recap.mp4" type="video/mp4"><a href="recap.mp4">Open the recap.</a></video>
-  <figcaption>the whole thing in 71 seconds.</figcaption>
+  <figcaption>71 seconds, from the first console tests to v1.3.</figcaption>
 </figure>
 
-<h3>reading notes</h3>
-<p><a href="https://hex-rays.com/blog/igors-tip-of-the-week-113-image-relative-offsets-rva">Igor Skochinsky's note on image-relative offsets</a> is the distinction behind the hex-viewer check above. <a href="https://blog.trailofbits.com/2017/02/13/devirtualizing-c-with-binary-ninja/">Josh Watson's indirect-call walkthrough</a> follows the register back to the table instead of guessing from the <code>call</code>. one difference here: the slot layout is specified by JNI, not a C++ class hierarchy i had to reconstruct.</p>
+<h3>Reading notes</h3>
+<p><a href="https://hex-rays.com/blog/igors-tip-of-the-week-113-image-relative-offsets-rva">Igor Skochinsky's note on image-relative offsets</a> covers the RVA calculation above. <a href="https://blog.trailofbits.com/2017/02/13/devirtualizing-c-with-binary-ninja/">Josh Watson's indirect-call walkthrough</a> follows a register back to its table. In this case the JNI specification already gives the table layout.</p>
 <script defer src="clip-focus.js"></script>
             </div>
             </article></main>
